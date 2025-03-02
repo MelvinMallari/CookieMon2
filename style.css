@@ -51,6 +51,8 @@ canvas {
   border: 4px solid #2121de;
   border-radius: 8px;
   box-shadow: 0 0 20px rgba(33, 33, 222, 0.6);
+  max-width: 100%;
+  height: auto;
 }
 
 .controls {

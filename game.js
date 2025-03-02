@@ -5,10 +5,10 @@ const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
 // Game configuration
-const tileSize = 16;
+const tileSize = 24;
 const rows = 31;
 const cols = 28;
-const movementInterval = 150; // Previously discrete interval (ms per grid cell)
+const movementInterval = 180; // Adjusted for larger tile size (was 150)
 const pacmanSpeed = (tileSize * 1000) / movementInterval; // pixels per second (~107 px/sec)
 const pacmanColor = "#FFFF00"; // Bright yellow
 const wallColor = "#0000FF"; // Blue
@@ -597,8 +597,8 @@ function checkCollisions() {
     const dx = ghost.x - pacman.x;
     const dy = ghost.y - pacman.y;
     const dist = Math.sqrt(dx * dx + dy * dy);
-    if (dist < tileSize * 0.6) {
-      // threshold for collision
+    if (dist < tileSize * 0.7) {
+      // threshold for collision (increased from 0.6)
       if (powerMode) {
         score += 200;
         updateScore();
@@ -701,10 +701,10 @@ function drawMap() {
         // 3D effect
         ctx.fillStyle = "#0000AA";
         ctx.fillRect(
-          col * tileSize + 1,
-          row * tileSize + 1,
-          tileSize - 2,
-          tileSize - 2
+          col * tileSize + 2,
+          row * tileSize + 2,
+          tileSize - 4,
+          tileSize - 4
         );
       } else if (map[row][col] === 2) {
         ctx.fillStyle = dotColor;
@@ -712,7 +712,7 @@ function drawMap() {
         ctx.arc(
           col * tileSize + tileSize / 2,
           row * tileSize + tileSize / 2,
-          tileSize / 6,
+          tileSize / 8,
           0,
           Math.PI * 2
         );
@@ -760,7 +760,7 @@ function drawPacman() {
     }
   }
   ctx.beginPath();
-  ctx.arc(pacman.x, pacman.y, tileSize / 2 - 1, startAngle, endAngle);
+  ctx.arc(pacman.x, pacman.y, tileSize / 2 - 2, startAngle, endAngle);
   if (pacman.mouthOpen && pacman.direction) {
     ctx.lineTo(pacman.x, pacman.y);
   }
@@ -781,7 +781,7 @@ function drawGhosts() {
     }
     const x = ghost.x;
     const y = ghost.y;
-    const radius = tileSize / 2 - 1;
+    const radius = tileSize / 2 - 2;
     ctx.fillStyle = ghostColor;
     ctx.beginPath();
     ctx.arc(x, y, radius, Math.PI, 0, false);
