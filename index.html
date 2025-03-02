@@ -8,21 +8,23 @@
   </head>
   <body>
     <div class="game-container">
-      <div class="header">
+      <div class="side-panel">
         <h1>Pacman-like Game</h1>
-        <div class="score-container">
-          <span>Score: </span>
-          <span id="score">0</span>
-        </div>
-        <div class="lives-container">
-          <span>Lives: </span>
-          <span id="lives">3</span>
+        <button id="startButton">Start Game</button>
+        <div class="controls">
+          <p>Use arrow keys to move</p>
         </div>
       </div>
-      <canvas id="gameCanvas" width="672" height="744"></canvas>
-      <div class="controls">
-        <p>Use arrow keys to move</p>
-        <button id="startButton">Start Game</button>
+      <div class="game-area">
+        <div class="game-stats">
+          <div class="score-container">
+            <span>Score: <span id="score">0</span></span>
+          </div>
+          <div class="lives-container">
+            <span>Lives: <span id="lives">3</span></span>
+          </div>
+        </div>
+        <canvas id="gameCanvas" width="672" height="744"></canvas>
       </div>
     </div>
     <script src="game.js"></script>

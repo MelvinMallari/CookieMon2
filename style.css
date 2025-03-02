@@ -16,16 +16,33 @@ body {
 
 .game-container {
   display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 30px;
+  max-width: 1200px;
+  width: 100%;
+}
+
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 20px;
+  width: 250px;
+}
+
+.game-area {
+  display: flex;
   flex-direction: column;
   align-items: center;
   gap: 20px;
 }
 
-.header {
+.game-stats {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
+  justify-content: space-between;
+  width: 100%;
   margin-bottom: 10px;
 }
 
@@ -33,6 +50,8 @@ h1 {
   color: #ffff00;
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
   margin-bottom: 10px;
+  font-size: 1.8rem;
+  text-align: left;
 }
 
 .score-container,
@@ -58,7 +77,7 @@ canvas {
 .controls {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
   margin-top: 10px;
 }
@@ -73,6 +92,7 @@ button {
   border-radius: 5px;
   cursor: pointer;
   transition: all 0.3s ease;
+  width: 100%;
 }
 
 button:hover {
@@ -82,4 +102,22 @@ button:hover {
 
 button:active {
   transform: scale(0.95);
+}
+
+/* Responsive adjustments */
+@media (max-width: 950px) {
+  .game-container {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .side-panel {
+    width: 100%;
+    align-items: center;
+    padding: 10px;
+  }
+
+  button {
+    width: auto;
+  }
 }
