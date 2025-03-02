@@ -6,8 +6,7 @@ const ctx = canvas.getContext("2d");
 
 // Game configuration
 const tileSize = 24;
-const rows = 31;
-const cols = 28;
+let rows, cols;
 const movementInterval = 180; // Adjusted for larger tile size (was 150)
 const pacmanSpeed = (tileSize * 1000) / movementInterval; // pixels per second (~107 px/sec)
 const pacmanColor = "#FFFF00"; // Bright yellow
@@ -112,15 +111,15 @@ let ghosts = [
 
 // Initialize the maze and positions
 function initMap() {
-  // Classic maze layout (0 = empty, 1 = wall, 2 = dot, 3 = power pellet)
   const mazeLayout = [
+    // Each row here has exactly 28 columns
     [
       1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-      1, 1,
+      1, 1, 1,
     ],
     [
       1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-      2, 1,
+      2, 2, 1,
     ],
     [
       1, 2, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 1, 1,
@@ -239,6 +238,9 @@ function initMap() {
       1, 1, 1,
     ],
   ];
+
+  rows = mazeLayout.length;
+  cols = mazeLayout[0].length;
 
   // Copy the maze layout to the game map
   map = [];
