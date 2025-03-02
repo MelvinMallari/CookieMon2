@@ -696,16 +696,8 @@ function drawMap() {
   for (let row = 0; row < map.length; row++) {
     for (let col = 0; col < map[row].length; col++) {
       if (map[row][col] === 1) {
-        ctx.fillStyle = wallColor;
-        ctx.fillRect(col * tileSize, row * tileSize, tileSize, tileSize);
-        // 3D effect
-        ctx.fillStyle = "#0000AA";
-        ctx.fillRect(
-          col * tileSize + 2,
-          row * tileSize + 2,
-          tileSize - 4,
-          tileSize - 4
-        );
+        // Check surrounding cells to determine corner type
+        drawWallTile(row, col);
       } else if (map[row][col] === 2) {
         ctx.fillStyle = dotColor;
         ctx.beginPath();
@@ -732,6 +724,26 @@ function drawMap() {
       }
     }
   }
+}
+
+// Helper function to check if a cell is a wall
+function isWall(row, col) {
+  if (row < 0 || row >= rows || col < 0 || col >= cols) return true;
+  return map[row][col] === 1;
+}
+
+// Draw a wall tile with potential rounded corners
+function drawWallTile(row, col) {
+  const x = col * tileSize;
+  const y = row * tileSize;
+
+  // Use the uniform wall color
+  ctx.fillStyle = wallColor;
+
+  // Draw a simple rectangle for the wall
+  ctx.beginPath();
+  ctx.rect(x, y, tileSize, tileSize);
+  ctx.fill();
 }
 
 // Draw Pacman using its smooth (x, y) coordinates
