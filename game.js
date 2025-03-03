@@ -794,34 +794,122 @@ function drawWallTile(row, col) {
 
 // Draw Pacman using its smooth (x, y) coordinates
 function drawPacman() {
-  ctx.fillStyle = pacmanColor;
-  let startAngle = 0,
-    endAngle = Math.PI * 2;
-  if (pacman.mouthOpen && pacman.direction) {
+  // Use a Cookie Monster–like blue color.
+  ctx.fillStyle = "#1E90FF";
+
+  const radius = tileSize / 2 - 2;
+
+  // Calculate the mouth wedge (start and end angles) based on direction.
+  // This keeps the classic Pac-Man mouth but in blue.
+  let startAngle = 0;
+  let endAngle = Math.PI * 2;
+
+  // Only draw a wedge if Pac-Man is moving in a direction.
+  if (pacman.direction) {
+    // How wide the mouth is (smaller mouth to not interfere with eyes)
+    const mouthAngle = 0.2; // Reduced from 0.3 to make mouth smaller
     switch (pacman.direction) {
       case "right":
-        startAngle = 0.2;
-        endAngle = Math.PI * 2 - 0.2;
+        startAngle = mouthAngle;
+        endAngle = 2 * Math.PI - mouthAngle;
         break;
       case "left":
-        startAngle = Math.PI + 0.2;
-        endAngle = Math.PI - 0.2;
+        startAngle = Math.PI + mouthAngle;
+        endAngle = Math.PI - mouthAngle;
         break;
       case "up":
-        startAngle = Math.PI * 1.5 + 0.2;
-        endAngle = Math.PI * 1.5 - 0.2;
+        startAngle = 1.5 * Math.PI + mouthAngle;
+        endAngle = 1.5 * Math.PI - mouthAngle;
         break;
       case "down":
-        startAngle = Math.PI * 0.5 + 0.2;
-        endAngle = Math.PI * 0.5 - 0.2;
+        startAngle = 0.5 * Math.PI + mouthAngle;
+        endAngle = 0.5 * Math.PI - mouthAngle;
         break;
     }
   }
+
+  // Draw the main head (Pac-Man shape).
   ctx.beginPath();
-  ctx.arc(pacman.x, pacman.y, tileSize / 2 - 2, startAngle, endAngle);
-  if (pacman.mouthOpen && pacman.direction) {
+  ctx.arc(pacman.x, pacman.y, radius, startAngle, endAngle, false);
+  if (pacman.direction) {
+    // Close the wedge by drawing a line back to the center.
     ctx.lineTo(pacman.x, pacman.y);
   }
+  ctx.closePath();
+  ctx.fill();
+
+  // === Add the Cookie Monster eyes on top ===
+  // Shift both eyes up slightly
+  const eyeRadius = radius / 3; // White part of the eye.
+  const eyeOffsetY = -radius; // Increased vertical offset to shift eyes up
+  const eyeOffsetX = radius / 3; // Horizontal offset magnitude for the eyes.
+
+  // Draw left white eye.
+  ctx.fillStyle = "white";
+  ctx.beginPath();
+  ctx.arc(
+    pacman.x - eyeOffsetX,
+    pacman.y + eyeOffsetY,
+    eyeRadius,
+    0,
+    Math.PI * 2
+  );
+  ctx.fill();
+
+  // Draw right white eye.
+  ctx.beginPath();
+  ctx.arc(
+    pacman.x + eyeOffsetX,
+    pacman.y + eyeOffsetY,
+    eyeRadius,
+    0,
+    Math.PI * 2
+  );
+  ctx.fill();
+
+  // Draw pupils with one slightly up and one slightly down for a cross-eyed look
+  ctx.fillStyle = "black";
+  const pupilRadius = eyeRadius / 2;
+
+  // Compute the directional offset based on Pac-Man movement.
+  let directionOffsetX = 0;
+  let directionOffsetY = 0;
+  if (pacman.direction === "left") {
+    directionOffsetX = -pupilRadius / 2;
+  } else if (pacman.direction === "right") {
+    directionOffsetX = pupilRadius / 2;
+  } else if (pacman.direction === "up") {
+    directionOffsetY = -pupilRadius / 2;
+  } else if (pacman.direction === "down") {
+    directionOffsetY = pupilRadius / 2;
+  }
+
+  // Left pupil slightly up
+  const leftPupilOffsetY = -pupilRadius / 2;
+
+  // Right pupil slightly down
+  const rightPupilOffsetY = pupilRadius / 2;
+
+  // Draw the left pupil (slightly up)
+  ctx.beginPath();
+  ctx.arc(
+    pacman.x - eyeOffsetX + directionOffsetX,
+    pacman.y + eyeOffsetY + directionOffsetY + leftPupilOffsetY,
+    pupilRadius,
+    0,
+    Math.PI * 2
+  );
+  ctx.fill();
+
+  // Draw the right pupil (slightly down)
+  ctx.beginPath();
+  ctx.arc(
+    pacman.x + eyeOffsetX + directionOffsetX,
+    pacman.y + eyeOffsetY + directionOffsetY + rightPupilOffsetY,
+    pupilRadius,
+    0,
+    Math.PI * 2
+  );
   ctx.fill();
 }
 
