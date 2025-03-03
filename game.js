@@ -734,17 +734,61 @@ function isWall(row, col) {
   return map[row][col] === 1;
 }
 
-// Draw a wall tile with potential rounded corners
+// Updated wall tile drawing with rounded corners
 function drawWallTile(row, col) {
   const x = col * tileSize;
   const y = row * tileSize;
-
-  // Use the uniform wall color
   ctx.fillStyle = wallColor;
+  const r = 12; // Corner radius – adjust as needed
 
-  // Draw a simple rectangle for the wall
+  // Determine if each corner should be rounded.
+  // A corner is rounded if both adjacent cells (in the respective directions) are not walls.
+  const roundTL = !isWall(row - 1, col) && !isWall(row, col - 1);
+  const roundTR = !isWall(row - 1, col) && !isWall(row, col + 1);
+  const roundBR = !isWall(row + 1, col) && !isWall(row, col + 1);
+  const roundBL = !isWall(row + 1, col) && !isWall(row, col - 1);
+
   ctx.beginPath();
-  ctx.rect(x, y, tileSize, tileSize);
+  // Start at the top-left edge (shift right if rounding)
+  ctx.moveTo(x + (roundTL ? r : 0), y);
+  // Top edge (move right, stop early if rounding the top-right)
+  ctx.lineTo(x + tileSize - (roundTR ? r : 0), y);
+  // Top-right corner
+  if (roundTR) {
+    ctx.quadraticCurveTo(x + tileSize, y, x + tileSize, y + r);
+  } else {
+    ctx.lineTo(x + tileSize, y);
+  }
+  // Right edge
+  ctx.lineTo(x + tileSize, y + tileSize - (roundBR ? r : 0));
+  // Bottom-right corner
+  if (roundBR) {
+    ctx.quadraticCurveTo(
+      x + tileSize,
+      y + tileSize,
+      x + tileSize - r,
+      y + tileSize
+    );
+  } else {
+    ctx.lineTo(x + tileSize, y + tileSize);
+  }
+  // Bottom edge
+  ctx.lineTo(x + (roundBL ? r : 0), y + tileSize);
+  // Bottom-left corner
+  if (roundBL) {
+    ctx.quadraticCurveTo(x, y + tileSize, x, y + tileSize - r);
+  } else {
+    ctx.lineTo(x, y + tileSize);
+  }
+  // Left edge
+  ctx.lineTo(x, y + (roundTL ? r : 0));
+  // Top-left corner
+  if (roundTL) {
+    ctx.quadraticCurveTo(x, y, x + r, y);
+  } else {
+    ctx.lineTo(x, y);
+  }
+  ctx.closePath();
   ctx.fill();
 }
 
