@@ -8,8 +8,8 @@ const ctx = canvas.getContext("2d");
 const tileSize = 24;
 let rows, cols;
 const movementInterval = 180; // Adjusted for larger tile size (was 150)
-const pacmanSpeed = (tileSize * 1000) / movementInterval; // pixels per second (~107 px/sec)
-const pacmanColor = "#FFFF00"; // Bright yellow
+const cookieMonSpeed = (tileSize * 1000) / movementInterval; // pixels per second (~107 px/sec)
+const cookieMonColor = "#FFFF00"; // Bright yellow
 const wallColor = "#0000FF"; // Blue
 const dotColor = "#FFFFFF"; // White
 const ghostColors = {
@@ -28,7 +28,7 @@ let powerMode = false;
 let powerModeTime = 0;
 const powerModeDuration = 8000; // 8 seconds of power mode
 let powerModeBlinking = false; // For blinking effect when power mode is about to end
-let animationFrame = 0; // For pacman animation
+let animationFrame = 0; // For cookieMon animation
 
 // Helper: returns grid center pixel coordinates for a given row & col
 function gridCenter(row, col) {
@@ -38,8 +38,8 @@ function gridCenter(row, col) {
   };
 }
 
-// Pacman object – note the added pixel position (x,y) and target positions.
-let pacman = {
+// cookieMon object – note the added pixel position (x,y) and target positions.
+let cookieMon = {
   row: 15,
   col: 14,
   x: 0,
@@ -50,7 +50,7 @@ let pacman = {
   nextDirection: null, // buffered direction from keyboard
   mouthOpen: true, // for animation
   mouthAngle: 0.2, // how wide the mouth is open
-  speed: pacmanSpeed, // pixels per second
+  speed: cookieMonSpeed, // pixels per second
 };
 
 // Ghost objects with new properties for smooth movement
@@ -66,7 +66,7 @@ let ghosts = [
     direction: "left",
     color: "#FF0000",
     scatterTarget: { row: 5, col: 25 },
-    speed: 1, // relative speed multiplier (will use pacmanSpeed as base)
+    speed: 1, // relative speed multiplier (will use cookieMonSpeed as base)
   },
   {
     name: "pinky", // Pink ghost
@@ -252,15 +252,15 @@ function initMap() {
   }
 
   // Set starting positions
-  pacman.row = 23;
-  pacman.col = 14;
-  let center = gridCenter(pacman.row, pacman.col);
-  pacman.x = center.x;
-  pacman.y = center.y;
-  pacman.direction = null;
-  pacman.nextDirection = null;
-  pacman.targetX = null;
-  pacman.targetY = null;
+  cookieMon.row = 23;
+  cookieMon.col = 14;
+  let center = gridCenter(cookieMon.row, cookieMon.col);
+  cookieMon.x = center.x;
+  cookieMon.y = center.y;
+  cookieMon.direction = null;
+  cookieMon.nextDirection = null;
+  cookieMon.targetX = null;
+  cookieMon.targetY = null;
 
   // Reset ghost positions and their pixel coordinates
   const ghostStarts = [
@@ -280,24 +280,24 @@ function initMap() {
     ghost.targetY = null;
   });
 
-  // Remove dot from Pacman's starting position
-  map[pacman.row][pacman.col] = 0;
+  // Remove dot from cookieMon's starting position
+  map[cookieMon.row][cookieMon.col] = 0;
 }
 
-// Listen for arrow key presses to set Pacman's next direction
+// Listen for arrow key presses to set cookieMon's next direction
 document.addEventListener("keydown", function (e) {
   switch (e.key) {
     case "ArrowUp":
-      pacman.nextDirection = "up";
+      cookieMon.nextDirection = "up";
       break;
     case "ArrowDown":
-      pacman.nextDirection = "down";
+      cookieMon.nextDirection = "down";
       break;
     case "ArrowLeft":
-      pacman.nextDirection = "left";
+      cookieMon.nextDirection = "left";
       break;
     case "ArrowRight":
-      pacman.nextDirection = "right";
+      cookieMon.nextDirection = "right";
       break;
   }
 });
@@ -341,16 +341,16 @@ function getNextCell(row, col, direction) {
   return { row: nextRow, col: nextCol };
 }
 
-// Set Pacman's target (center of the next cell) based on its current direction
-function setPacmanTarget() {
-  if (!pacman.direction) return;
-  const next = getNextCell(pacman.row, pacman.col, pacman.direction);
-  if (canMove(pacman.row, pacman.col, pacman.direction)) {
-    pacman.targetX = next.col * tileSize + tileSize / 2;
-    pacman.targetY = next.row * tileSize + tileSize / 2;
+// Set cookieMon's target (center of the next cell) based on its current direction
+function setcookieMonTarget() {
+  if (!cookieMon.direction) return;
+  const next = getNextCell(cookieMon.row, cookieMon.col, cookieMon.direction);
+  if (canMove(cookieMon.row, cookieMon.col, cookieMon.direction)) {
+    cookieMon.targetX = next.col * tileSize + tileSize / 2;
+    cookieMon.targetY = next.row * tileSize + tileSize / 2;
   } else {
-    pacman.targetX = null;
-    pacman.targetY = null;
+    cookieMon.targetX = null;
+    cookieMon.targetY = null;
   }
 }
 
@@ -371,9 +371,9 @@ function setGhostTarget(ghost) {
 function updateGame(deltaTime) {
   animationFrame++;
 
-  // Animate Pacman's mouth (open and close)
+  // Animate cookieMon's mouth (open and close)
   if (animationFrame % 8 === 0) {
-    pacman.mouthOpen = !pacman.mouthOpen;
+    cookieMon.mouthOpen = !cookieMon.mouthOpen;
   }
 
   // Update power mode timer
@@ -390,7 +390,7 @@ function updateGame(deltaTime) {
     }
   }
 
-  updatePacman(deltaTime);
+  updatecookieMon(deltaTime);
   updateGhosts(deltaTime);
   checkCollisions();
   if (checkWin()) {
@@ -398,42 +398,42 @@ function updateGame(deltaTime) {
   }
 }
 
-// Smoothly update Pacman's position
-function updatePacman(deltaTime) {
-  // If Pacman is not moving and a nextDirection is queued, try to start moving.
+// Smoothly update cookieMon's position
+function updatecookieMon(deltaTime) {
+  // If cookieMon is not moving and a nextDirection is queued, try to start moving.
   if (
-    !pacman.direction &&
-    pacman.nextDirection &&
-    canMove(pacman.row, pacman.col, pacman.nextDirection)
+    !cookieMon.direction &&
+    cookieMon.nextDirection &&
+    canMove(cookieMon.row, cookieMon.col, cookieMon.nextDirection)
   ) {
-    pacman.direction = pacman.nextDirection;
-    pacman.nextDirection = null;
-    setPacmanTarget();
+    cookieMon.direction = cookieMon.nextDirection;
+    cookieMon.nextDirection = null;
+    setcookieMonTarget();
   }
 
   // If a target is set, move toward it.
-  if (pacman.targetX !== null && pacman.targetY !== null) {
-    let dx = pacman.targetX - pacman.x;
-    let dy = pacman.targetY - pacman.y;
+  if (cookieMon.targetX !== null && cookieMon.targetY !== null) {
+    let dx = cookieMon.targetX - cookieMon.x;
+    let dy = cookieMon.targetY - cookieMon.y;
     let dist = Math.sqrt(dx * dx + dy * dy);
-    let step = pacman.speed * deltaTime;
+    let step = cookieMon.speed * deltaTime;
 
     if (step >= dist) {
       // Snap to target
-      pacman.x = pacman.targetX;
-      pacman.y = pacman.targetY;
+      cookieMon.x = cookieMon.targetX;
+      cookieMon.y = cookieMon.targetY;
       // Update grid coordinates
-      let next = getNextCell(pacman.row, pacman.col, pacman.direction);
-      pacman.row = next.row;
-      pacman.col = next.col;
+      let next = getNextCell(cookieMon.row, cookieMon.col, cookieMon.direction);
+      cookieMon.row = next.row;
+      cookieMon.col = next.col;
 
       // Eat dot or pellet if present
-      if (map[pacman.row][pacman.col] === 2) {
-        map[pacman.row][pacman.col] = 0;
+      if (map[cookieMon.row][cookieMon.col] === 2) {
+        map[cookieMon.row][cookieMon.col] = 0;
         score += 10;
         updateScore();
-      } else if (map[pacman.row][pacman.col] === 3) {
-        map[pacman.row][pacman.col] = 0;
+      } else if (map[cookieMon.row][cookieMon.col] === 3) {
+        map[cookieMon.row][cookieMon.col] = 0;
         score += 50;
         updateScore();
         powerMode = true;
@@ -442,23 +442,23 @@ function updatePacman(deltaTime) {
 
       // Check if a buffered (next) direction is available
       if (
-        pacman.nextDirection &&
-        canMove(pacman.row, pacman.col, pacman.nextDirection)
+        cookieMon.nextDirection &&
+        canMove(cookieMon.row, cookieMon.col, cookieMon.nextDirection)
       ) {
-        pacman.direction = pacman.nextDirection;
-        pacman.nextDirection = null;
-      } else if (!canMove(pacman.row, pacman.col, pacman.direction)) {
+        cookieMon.direction = cookieMon.nextDirection;
+        cookieMon.nextDirection = null;
+      } else if (!canMove(cookieMon.row, cookieMon.col, cookieMon.direction)) {
         // Stop if cannot continue
-        pacman.direction = null;
-        pacman.targetX = null;
-        pacman.targetY = null;
+        cookieMon.direction = null;
+        cookieMon.targetX = null;
+        cookieMon.targetY = null;
         return;
       }
-      setPacmanTarget();
+      setcookieMonTarget();
     } else {
       // Move proportionally toward target
-      pacman.x += (dx / dist) * step;
-      pacman.y += (dy / dist) * step;
+      cookieMon.x += (dx / dist) * step;
+      cookieMon.y += (dy / dist) * step;
     }
   }
 }
@@ -474,7 +474,7 @@ function updateGhosts(deltaTime) {
 
     // Move ghost toward its target if set
     if (ghost.targetX !== null && ghost.targetY !== null) {
-      const ghostSpeed = pacmanSpeed * ghost.speed; // pixel speed for ghost
+      const ghostSpeed = cookieMonSpeed * ghost.speed; // pixel speed for ghost
       let dx = ghost.targetX - ghost.x;
       let dy = ghost.targetY - ghost.y;
       let dist = Math.sqrt(dx * dx + dy * dy);
@@ -501,7 +501,7 @@ function updateGhosts(deltaTime) {
 // Choose a new direction for a ghost based on its AI
 function chooseGhostDirection(ghost) {
   const directions = ["up", "down", "left", "right"];
-  // When in power mode, ghosts try to move away from Pacman
+  // When in power mode, ghosts try to move away from cookieMon
   if (powerMode) {
     let possible = directions.filter((dir) =>
       canMove(ghost.row, ghost.col, dir)
@@ -510,7 +510,8 @@ function chooseGhostDirection(ghost) {
       const distances = possible.map((dir) => {
         const next = getNextCell(ghost.row, ghost.col, dir);
         return (
-          Math.abs(next.row - pacman.row) + Math.abs(next.col - pacman.col)
+          Math.abs(next.row - cookieMon.row) +
+          Math.abs(next.col - cookieMon.col)
         );
       });
       const maxDistance = Math.max(...distances);
@@ -523,26 +524,34 @@ function chooseGhostDirection(ghost) {
     let targetRow, targetCol;
     switch (ghost.name) {
       case "blinky":
-        targetRow = pacman.row;
-        targetCol = pacman.col;
+        targetRow = cookieMon.row;
+        targetCol = cookieMon.col;
         break;
       case "pinky":
-        targetRow = pacman.row;
-        targetCol = pacman.col;
-        if (pacman.direction) {
+        targetRow = cookieMon.row;
+        targetCol = cookieMon.col;
+        if (cookieMon.direction) {
           for (let i = 0; i < 4; i++) {
-            const ahead = getNextCell(targetRow, targetCol, pacman.direction);
+            const ahead = getNextCell(
+              targetRow,
+              targetCol,
+              cookieMon.direction
+            );
             targetRow = ahead.row;
             targetCol = ahead.col;
           }
         }
         break;
       case "inky":
-        targetRow = pacman.row;
-        targetCol = pacman.col;
-        if (pacman.direction) {
+        targetRow = cookieMon.row;
+        targetCol = cookieMon.col;
+        if (cookieMon.direction) {
           for (let i = 0; i < 2; i++) {
-            const ahead = getNextCell(targetRow, targetCol, pacman.direction);
+            const ahead = getNextCell(
+              targetRow,
+              targetCol,
+              cookieMon.direction
+            );
             targetRow = ahead.row;
             targetCol = ahead.col;
           }
@@ -553,10 +562,11 @@ function chooseGhostDirection(ghost) {
         break;
       case "clyde":
         const distance =
-          Math.abs(ghost.row - pacman.row) + Math.abs(ghost.col - pacman.col);
+          Math.abs(ghost.row - cookieMon.row) +
+          Math.abs(ghost.col - cookieMon.col);
         if (distance > 8) {
-          targetRow = pacman.row;
-          targetCol = pacman.col;
+          targetRow = cookieMon.row;
+          targetCol = cookieMon.col;
         } else {
           targetRow = ghost.scatterTarget.row;
           targetCol = ghost.scatterTarget.col;
@@ -593,11 +603,11 @@ function chooseGhostDirection(ghost) {
   ghost.targetY = null;
 }
 
-// Check collision between Pacman and ghosts (using distance threshold)
+// Check collision between cookieMon and ghosts (using distance threshold)
 function checkCollisions() {
   ghosts.forEach((ghost) => {
-    const dx = ghost.x - pacman.x;
-    const dy = ghost.y - pacman.y;
+    const dx = ghost.x - cookieMon.x;
+    const dy = ghost.y - cookieMon.y;
     const dist = Math.sqrt(dx * dx + dy * dy);
     if (dist < tileSize * 0.7) {
       // threshold for collision (increased from 0.6)
@@ -638,15 +648,15 @@ function checkWin() {
 
 // Reset positions after collision
 function resetPositions() {
-  pacman.row = 23;
-  pacman.col = 14;
-  let center = gridCenter(pacman.row, pacman.col);
-  pacman.x = center.x;
-  pacman.y = center.y;
-  pacman.direction = null;
-  pacman.nextDirection = null;
-  pacman.targetX = null;
-  pacman.targetY = null;
+  cookieMon.row = 23;
+  cookieMon.col = 14;
+  let center = gridCenter(cookieMon.row, cookieMon.col);
+  cookieMon.x = center.x;
+  cookieMon.y = center.y;
+  cookieMon.direction = null;
+  cookieMon.nextDirection = null;
+  cookieMon.targetX = null;
+  cookieMon.targetY = null;
 
   const ghostStarts = [
     { row: 14, col: 14, direction: "left" },
@@ -689,7 +699,7 @@ function updateLives() {
 function drawGame() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   drawMap();
-  drawPacman();
+  drawCookieMon();
   drawGhosts();
 }
 
@@ -792,10 +802,9 @@ function drawWallTile(row, col) {
   ctx.fill();
 }
 
-// Draw Pacman using its smooth (x, y) coordinates
-function drawPacman() {
-  // Base color for Cookie Monster–like Pac-Man
-  const pacmanBlue = "#1E90FF";
+// Draw cookieMon using its smooth (x, y) coordinates
+function drawCookieMon() {
+  const cookieMonBlue = "#1E90FF";
 
   // The radius of Pac-Man's body
   const radius = tileSize / 2 - 2;
@@ -815,8 +824,9 @@ function drawPacman() {
   // We'll treat "right" as the neutral orientation (0 radians).
   let rotation = 0;
   // Use the current direction if it exists, otherwise keep the last direction
-  // This ensures Pacman keeps facing the same way when stopped
-  const currentDirection = pacman.direction || pacman.lastDirection || "right";
+  // This ensures cookieMon keeps facing the same way when stopped
+  const currentDirection =
+    cookieMon.direction || cookieMon.lastDirection || "right";
 
   switch (currentDirection) {
     case "left":
@@ -832,15 +842,15 @@ function drawPacman() {
   }
 
   // Store the current direction as the last direction when moving
-  if (pacman.direction) {
-    pacman.lastDirection = pacman.direction;
+  if (cookieMon.direction) {
+    cookieMon.lastDirection = cookieMon.direction;
   }
 
   // Save the current canvas state so we can rotate around Pac-Man
   ctx.save();
 
   // Move the "origin" to Pac-Man's center
-  ctx.translate(pacman.x, pacman.y);
+  ctx.translate(cookieMon.x, cookieMon.y);
 
   // Rotate the canvas so that drawing code (below) assumes Pac-Man faces right
   ctx.rotate(rotation);
@@ -856,7 +866,7 @@ function drawPacman() {
   ctx.lineTo(0, 0);
   ctx.closePath();
 
-  ctx.fillStyle = pacmanBlue;
+  ctx.fillStyle = cookieMonBlue;
   ctx.fill();
 
   // === Draw the eyes in local space, as if Pac-Man is facing right ===
