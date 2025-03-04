@@ -67,9 +67,9 @@ h1 {
 
 canvas {
   background-color: #000;
-  border: 4px solid #2121de;
+  border: 4px solid #51999b;
   border-radius: 8px;
-  box-shadow: 0 0 20px rgba(33, 33, 222, 0.6);
+  box-shadow: 0 0 20px rgba(81, 153, 155, 0.6);
   max-width: 100%;
   height: auto;
 }

@@ -10,7 +10,7 @@ let rows, cols;
 const movementInterval = 180; // Adjusted for larger tile size (was 150)
 const cookieMonSpeed = (tileSize * 1000) / movementInterval; // pixels per second (~107 px/sec)
 const cookieMonColor = "#FFFF00"; // Bright yellow
-const wallColor = "#0000FF"; // Blue
+const wallColor = "#51999b"; // Teal
 const dotColor = "#FFFFFF"; // White
 const ghostColors = {
   normal: "#FF0000", // Red
