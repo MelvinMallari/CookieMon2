@@ -800,9 +800,16 @@ function drawPacman() {
   // The radius of Pac-Man's body
   const radius = tileSize / 2 - 2;
 
-  // How wide the mouth opens (in radians)
-  // Adjust to taste, or link it to `pacman.mouthOpen` if you want animation
-  const mouthAngle = 0.3;
+  // Animate the mouth opening and closing for a chewing effect
+  // Use the animation frame to create a sine wave pattern for mouth movement
+  const mouthOpenMax = 0.5; // Maximum mouth opening (in radians)
+  const mouthOpenMin = 0.05; // Minimum mouth opening (almost closed)
+
+  // Calculate mouth angle based on animation frame
+  // This creates a smooth open-close-open pattern
+  const mouthAngle =
+    mouthOpenMin +
+    (mouthOpenMax - mouthOpenMin) * Math.abs(Math.sin(Date.now() / 150)); // Adjust 150 to control chewing speed
 
   // Determine rotation based on Pac-Man's direction
   // We'll treat "right" as the neutral orientation (0 radians).
@@ -839,7 +846,7 @@ function drawPacman() {
   ctx.rotate(rotation);
 
   // === Draw Pac-Man's wedge-shaped body facing "right" in local space ===
-  // If you want mouth-open/closed animation, you can conditionally adjust mouthAngle.
+  // The mouth angle changes over time to create chewing animation
   const startAngle = mouthAngle;
   const endAngle = 2 * Math.PI - mouthAngle;
 
