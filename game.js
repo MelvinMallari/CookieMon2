@@ -794,123 +794,107 @@ function drawWallTile(row, col) {
 
 // Draw Pacman using its smooth (x, y) coordinates
 function drawPacman() {
-  // Use a Cookie Monster–like blue color.
-  ctx.fillStyle = "#1E90FF";
+  // Base color for Cookie Monster–like Pac-Man
+  const pacmanBlue = "#1E90FF";
 
+  // The radius of Pac-Man's body
   const radius = tileSize / 2 - 2;
 
-  // Calculate the mouth wedge (start and end angles) based on direction.
-  // This keeps the classic Pac-Man mouth but in blue.
-  let startAngle = 0;
-  let endAngle = Math.PI * 2;
+  // How wide the mouth opens (in radians)
+  // Adjust to taste, or link it to `pacman.mouthOpen` if you want animation
+  const mouthAngle = 0.3;
 
-  // Only draw a wedge if Pac-Man is moving in a direction.
-  if (pacman.direction) {
-    // How wide the mouth is (smaller mouth to not interfere with eyes)
-    const mouthAngle = 0.2; // Reduced from 0.3 to make mouth smaller
-    switch (pacman.direction) {
-      case "right":
-        startAngle = mouthAngle;
-        endAngle = 2 * Math.PI - mouthAngle;
-        break;
-      case "left":
-        startAngle = Math.PI + mouthAngle;
-        endAngle = Math.PI - mouthAngle;
-        break;
-      case "up":
-        startAngle = 1.5 * Math.PI + mouthAngle;
-        endAngle = 1.5 * Math.PI - mouthAngle;
-        break;
-      case "down":
-        startAngle = 0.5 * Math.PI + mouthAngle;
-        endAngle = 0.5 * Math.PI - mouthAngle;
-        break;
-    }
+  // Determine rotation based on Pac-Man's direction
+  // We'll treat "right" as the neutral orientation (0 radians).
+  let rotation = 0;
+  // Use the current direction if it exists, otherwise keep the last direction
+  // This ensures Pacman keeps facing the same way when stopped
+  const currentDirection = pacman.direction || pacman.lastDirection || "right";
+
+  switch (currentDirection) {
+    case "left":
+      rotation = Math.PI; // 180 degrees
+      break;
+    case "up":
+      rotation = -Math.PI / 2; // -90 degrees
+      break;
+    case "down":
+      rotation = Math.PI / 2; // +90 degrees
+      break;
+    // If direction is "right", we leave rotation = 0.
   }
 
-  // Draw the main head (Pac-Man shape).
+  // Store the current direction as the last direction when moving
+  if (pacman.direction) {
+    pacman.lastDirection = pacman.direction;
+  }
+
+  // Save the current canvas state so we can rotate around Pac-Man
+  ctx.save();
+
+  // Move the "origin" to Pac-Man's center
+  ctx.translate(pacman.x, pacman.y);
+
+  // Rotate the canvas so that drawing code (below) assumes Pac-Man faces right
+  ctx.rotate(rotation);
+
+  // === Draw Pac-Man's wedge-shaped body facing "right" in local space ===
+  // If you want mouth-open/closed animation, you can conditionally adjust mouthAngle.
+  const startAngle = mouthAngle;
+  const endAngle = 2 * Math.PI - mouthAngle;
+
   ctx.beginPath();
-  ctx.arc(pacman.x, pacman.y, radius, startAngle, endAngle, false);
-  if (pacman.direction) {
-    // Close the wedge by drawing a line back to the center.
-    ctx.lineTo(pacman.x, pacman.y);
-  }
+  ctx.arc(0, 0, radius, startAngle, endAngle, false);
+  // Close the wedge by going back to the center
+  ctx.lineTo(0, 0);
   ctx.closePath();
+
+  ctx.fillStyle = pacmanBlue;
   ctx.fill();
 
-  // === Add the Cookie Monster eyes on top ===
-  // Shift both eyes up slightly
-  const eyeRadius = radius / 3; // White part of the eye.
-  const eyeOffsetY = -radius; // Increased vertical offset to shift eyes up
-  const eyeOffsetX = radius / 3; // Horizontal offset magnitude for the eyes.
+  // === Draw the eyes in local space, as if Pac-Man is facing right ===
+  // The rotation above automatically moves them into the correct place
+  // when facing left/up/down.
 
-  // Draw left white eye.
-  ctx.fillStyle = "white";
-  ctx.beginPath();
-  ctx.arc(
-    pacman.x - eyeOffsetX,
-    pacman.y + eyeOffsetY,
-    eyeRadius,
-    0,
-    Math.PI * 2
-  );
-  ctx.fill();
+  // Offsets for each eye relative to Pac-Man's center
+  const eyeOffsetY = -radius / 2; // Up above the mouth
+  const eyeOffsetX = -radius / 3; // Left eye is to the left of center; right eye is symmetrical
 
-  // Draw right white eye.
-  ctx.beginPath();
-  ctx.arc(
-    pacman.x + eyeOffsetX,
-    pacman.y + eyeOffsetY,
-    eyeRadius,
-    0,
-    Math.PI * 2
-  );
-  ctx.fill();
-
-  // Draw pupils with one slightly up and one slightly down for a cross-eyed look
-  ctx.fillStyle = "black";
+  // Eye/pupil sizes
+  const eyeRadius = radius / 3;
   const pupilRadius = eyeRadius / 2;
 
-  // Compute the directional offset based on Pac-Man movement.
-  let directionOffsetX = 0;
-  let directionOffsetY = 0;
-  if (pacman.direction === "left") {
-    directionOffsetX = -pupilRadius / 2;
-  } else if (pacman.direction === "right") {
-    directionOffsetX = pupilRadius / 2;
-  } else if (pacman.direction === "up") {
-    directionOffsetY = -pupilRadius / 2;
-  } else if (pacman.direction === "down") {
-    directionOffsetY = pupilRadius / 2;
-  }
+  // For left direction, we need to flip the eyes vertically
+  // by negating the eyeOffsetY when drawing
+  const actualEyeOffsetY =
+    currentDirection === "left" ? -eyeOffsetY : eyeOffsetY;
 
-  // Left pupil slightly up
-  const leftPupilOffsetY = -pupilRadius / 2;
-
-  // Right pupil slightly down
-  const rightPupilOffsetY = pupilRadius / 2;
-
-  // Draw the left pupil (slightly up)
+  // Left eye (white)
+  ctx.fillStyle = "white";
   ctx.beginPath();
-  ctx.arc(
-    pacman.x - eyeOffsetX + directionOffsetX,
-    pacman.y + eyeOffsetY + directionOffsetY + leftPupilOffsetY,
-    pupilRadius,
-    0,
-    Math.PI * 2
-  );
+  ctx.arc(eyeOffsetX, actualEyeOffsetY, eyeRadius, 0, Math.PI * 2);
   ctx.fill();
 
-  // Draw the right pupil (slightly down)
+  // Left pupil (black)
+  ctx.fillStyle = "black";
   ctx.beginPath();
-  ctx.arc(
-    pacman.x + eyeOffsetX + directionOffsetX,
-    pacman.y + eyeOffsetY + directionOffsetY + rightPupilOffsetY,
-    pupilRadius,
-    0,
-    Math.PI * 2
-  );
+  ctx.arc(eyeOffsetX, actualEyeOffsetY, pupilRadius, 0, Math.PI * 2);
   ctx.fill();
+
+  // Right eye (white)
+  ctx.fillStyle = "white";
+  ctx.beginPath();
+  ctx.arc(-eyeOffsetX, actualEyeOffsetY, eyeRadius, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Right pupil (black)
+  ctx.fillStyle = "black";
+  ctx.beginPath();
+  ctx.arc(-eyeOffsetX, actualEyeOffsetY, pupilRadius, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Restore the canvas state (undo translate + rotate)
+  ctx.restore();
 }
 
 // Draw all ghosts using their (x, y) coordinates
