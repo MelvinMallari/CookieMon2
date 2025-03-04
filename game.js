@@ -1,5 +1,3 @@
-// game.js
-
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
@@ -651,9 +649,11 @@ function checkCollisions() {
 
 // Check if there are no more dots left in the maze
 function checkWin() {
-  for (let row = 0; row < map.length; row++) {
-    for (let col = 0; col < map[row].length; col++) {
-      if (map[row][col] === 2) return false;
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      if (map[row][col] === 2 || map[row][col] === 3) {
+        return false;
+      }
     }
   }
   return true;
