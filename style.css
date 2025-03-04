@@ -5,13 +5,14 @@
 }
 
 body {
-  font-family: "Arial", sans-serif;
+  font-family: "Press Start 2P", cursive;
   background-color: #121212;
   color: #fff;
   display: flex;
   justify-content: center;
   align-items: center;
   min-height: 100vh;
+  line-height: 1.6;
 }
 
 .game-container {
@@ -47,22 +48,23 @@ body {
 }
 
 h1 {
-  color: #ffff00;
+  color: #f0d99d;
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
-  margin-bottom: 10px;
-  font-size: 1.8rem;
+  margin-bottom: 20px;
+  font-size: 1.4rem;
   text-align: left;
+  line-height: 1.8;
 }
 
 .score-container,
 .lives-container {
-  font-size: 1.2rem;
+  font-size: 0.9rem;
   font-weight: bold;
 }
 
 #score,
 #lives {
-  color: #ffff00;
+  color: #f0d99d;
 }
 
 canvas {
@@ -81,20 +83,21 @@ canvas {
 }
 
 button {
-  background-color: #ffff00;
+  background-color: #f0d99d;
   color: #000;
   border: none;
-  padding: 10px 20px;
-  font-size: 1rem;
+  padding: 12px 20px;
+  font-size: 0.8rem;
   font-weight: bold;
   border-radius: 5px;
   cursor: pointer;
   transition: all 0.3s ease;
   width: 100%;
+  font-family: "Press Start 2P", cursive;
 }
 
 button:hover {
-  background-color: #ffd700;
+  background-color: #e6c88a;
   transform: scale(1.05);
 }
 
@@ -118,4 +121,9 @@ button:active {
   button {
     width: auto;
   }
+}
+
+.controls p {
+  font-size: 0.8rem;
+  line-height: 1.6;
 }
