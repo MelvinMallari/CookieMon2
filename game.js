@@ -111,132 +111,39 @@ let ghosts = [
 
 // Initialize the maze and positions
 function initMap() {
+  // prettier-ignore
   const mazeLayout = [
-    // Each row here has exactly 28 columns
-    [
-      1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-      1, 1, 1,
-    ],
-    [
-      1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-      2, 2, 1,
-    ],
-    [
-      1, 2, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 1, 1,
-      1, 2, 1,
-    ],
-    [
-      1, 3, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 1, 1,
-      1, 3, 1,
-    ],
-    [
-      1, 2, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 1, 1,
-      1, 2, 1,
-    ],
-    [
-      1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-      2, 2, 1,
-    ],
-    [
-      1, 2, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 1,
-      1, 2, 1,
-    ],
-    [
-      1, 2, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 1,
-      1, 2, 1,
-    ],
-    [
-      1, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2,
-      2, 2, 1,
-    ],
-    [
-      1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 2, 1, 1, 1,
-      1, 1, 1,
-    ],
-    [
-      0, 0, 0, 0, 0, 1, 2, 1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 2, 1, 0, 0,
-      0, 0, 0,
-    ],
-    [
-      0, 0, 0, 0, 0, 1, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 1, 0, 0,
-      0, 0, 0,
-    ],
-    [
-      0, 0, 0, 0, 0, 1, 2, 1, 1, 0, 1, 1, 1, 0, 0, 1, 1, 1, 0, 1, 1, 2, 1, 0, 0,
-      0, 0, 0,
-    ],
-    [
-      1, 1, 1, 1, 1, 1, 2, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 2, 1, 1, 1,
-      1, 1, 1,
-    ],
-    [
-      0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0,
-      0, 0, 0,
-    ],
-    [
-      1, 1, 1, 1, 1, 1, 2, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 2, 1, 1, 1,
-      1, 1, 1,
-    ],
-    [
-      0, 0, 0, 0, 0, 1, 2, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 2, 1, 0, 0,
-      0, 0, 0,
-    ],
-    [
-      0, 0, 0, 0, 0, 1, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 1, 0, 0,
-      0, 0, 0,
-    ],
-    [
-      0, 0, 0, 0, 0, 1, 2, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 2, 1, 0, 0,
-      0, 0, 0,
-    ],
-    [
-      1, 1, 1, 1, 1, 1, 2, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 2, 1, 1, 1,
-      1, 1, 1,
-    ],
-    [
-      1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-      2, 2, 1,
-    ],
-    [
-      1, 2, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 1, 1,
-      1, 2, 1,
-    ],
-    [
-      1, 2, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 1, 1,
-      1, 2, 1,
-    ],
-    [
-      1, 3, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 0, 0, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2,
-      2, 3, 1,
-    ],
-    [
-      1, 1, 1, 2, 1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 2,
-      1, 1, 1,
-    ],
-    [
-      1, 1, 1, 2, 1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 2,
-      1, 1, 1,
-    ],
-    [
-      1, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2,
-      2, 2, 1,
-    ],
-    [
-      1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-      1, 2, 1,
-    ],
-    [
-      1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-      1, 2, 1,
-    ],
-    [
-      1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
-      2, 2, 1,
-    ],
-    [
-      1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-      1, 1, 1,
-    ],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1],
+    [1, 2, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 2, 1],
+    [1, 3, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 3, 1],
+    [1, 2, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 2, 1],
+    [1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1],
+    [1, 2, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 2, 1],
+    [1, 2, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 2, 1],
+    [1, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 1],
+    [1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1],
+    [0, 0, 0, 0, 0, 1, 2, 1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 2, 1, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 1, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 1, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 1, 2, 1, 1, 0, 1, 1, 1, 0, 0, 1, 1, 1, 0, 1, 1, 2, 1, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 1, 2, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 2, 1, 1, 1, 1, 1, 1],
+    [0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 1, 2, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 2, 1, 1, 1, 1, 1, 1],
+    [0, 0, 0, 0, 0, 1, 2, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 2, 1, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 1, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 1, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 1, 2, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 2, 1, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 1, 2, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 2, 1, 1, 1, 1, 1, 1],
+    [1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1],
+    [1, 2, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 2, 1],
+    [1, 2, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 2, 1],
+    [1, 3, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 0, 0, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 3, 1],
+    [1, 1, 1, 2, 1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 2, 1, 1, 1],
+    [1, 1, 1, 2, 1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 2, 1, 1, 1],
+    [1, 2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 1],
+    [1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1],
+    [1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1],
+    [1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
   ];
 
   rows = mazeLayout.length;
@@ -917,81 +824,125 @@ function drawCookieMon() {
 // Draw all ghosts using their (x, y) coordinates
 function drawGhosts() {
   ghosts.forEach((ghost) => {
-    // Determine ghost color based on power mode
-    let ghostColor;
-    if (powerMode) {
-      ghostColor = powerModeBlinking
-        ? ghostColors.blinking
-        : ghostColors.vulnerable;
-    } else {
-      ghostColor = ghost.color;
-    }
     const x = ghost.x;
     const y = ghost.y;
     const radius = tileSize / 2 - 2;
-    ctx.fillStyle = ghostColor;
-    ctx.beginPath();
-    ctx.arc(x, y, radius, Math.PI, 0, false);
-    const waveHeight = radius / 4;
-    ctx.lineTo(x + radius, y + radius - waveHeight);
-    ctx.lineTo(x + radius - waveHeight, y + radius);
-    ctx.lineTo(x + radius - waveHeight * 2, y + radius - waveHeight);
-    ctx.lineTo(x + radius - waveHeight * 3, y + radius);
-    ctx.lineTo(x - radius + waveHeight * 3, y + radius);
-    ctx.lineTo(x - radius + waveHeight * 2, y + radius - waveHeight);
-    ctx.lineTo(x - radius + waveHeight, y + radius);
-    ctx.lineTo(x - radius, y + radius - waveHeight);
-    ctx.closePath();
-    ctx.fill();
 
-    // Draw eyes
-    ctx.fillStyle = "white";
-    const eyeRadius = radius / 3;
-    const eyeOffsetX = radius / 3;
-    const eyeOffsetY = -radius / 5;
-    ctx.beginPath();
-    ctx.arc(x - eyeOffsetX, y + eyeOffsetY, eyeRadius, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(x + eyeOffsetX, y + eyeOffsetY, eyeRadius, 0, Math.PI * 2);
-    ctx.fill();
-    // Draw pupils
-    ctx.fillStyle = "black";
-    const pupilRadius = eyeRadius / 2;
-    let pupilOffsetX = 0,
-      pupilOffsetY = 0;
-    switch (ghost.direction) {
-      case "left":
-        pupilOffsetX = -pupilRadius / 2;
-        break;
-      case "right":
-        pupilOffsetX = pupilRadius / 2;
-        break;
-      case "up":
-        pupilOffsetY = -pupilRadius / 2;
-        break;
-      case "down":
-        pupilOffsetY = pupilRadius / 2;
-        break;
+    if (powerMode) {
+      // Draw cookie base
+      ctx.fillStyle = "#DEB887"; // Cookie brown color
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Add a lighter edge to give depth
+      ctx.strokeStyle = "#DEB887"; // Lighter brown
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Add chocolate chips in fixed patterns
+      ctx.fillStyle = "#3D1C02"; // Dark chocolate color
+      const chipRadius = radius / 4;
+
+      // Define two patterns for chocolate chip positions
+      const patterns = [
+        [
+          { x: -0.5, y: -0.5 },
+          { x: 0.5, y: -0.5 },
+          { x: 0.5, y: 0.5 },
+          { x: -0.5, y: 0.5 },
+        ],
+        [
+          { x: -0.6, y: -0.4 },
+          { x: 0.6, y: -0.4 },
+          { x: 0.6, y: 0.4 },
+          { x: -0.6, y: 0.4 },
+        ],
+      ];
+
+      // Choose pattern based on animation frame
+      const pattern = patterns[Math.floor(animationFrame / 30) % 2];
+
+      // Draw chips according to current pattern
+      pattern.forEach((pos) => {
+        ctx.beginPath();
+        ctx.arc(
+          x + pos.x * radius,
+          y + pos.y * radius,
+          chipRadius,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+      });
+
+      // Remove center chip since we're only using 4 chips total
+    } else {
+      // Normal ghost drawing code
+      ctx.fillStyle = ghost.color;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, Math.PI, 0, false);
+      const waveHeight = radius / 4;
+      ctx.lineTo(x + radius, y + radius - waveHeight);
+      ctx.lineTo(x + radius - waveHeight, y + radius);
+      ctx.lineTo(x + radius - waveHeight * 2, y + radius - waveHeight);
+      ctx.lineTo(x + radius - waveHeight * 3, y + radius);
+      ctx.lineTo(x - radius + waveHeight * 3, y + radius);
+      ctx.lineTo(x - radius + waveHeight * 2, y + radius - waveHeight);
+      ctx.lineTo(x - radius + waveHeight, y + radius);
+      ctx.lineTo(x - radius, y + radius - waveHeight);
+      ctx.closePath();
+      ctx.fill();
+
+      // Draw eyes
+      ctx.fillStyle = "white";
+      const eyeRadius = radius / 3;
+      const eyeOffsetX = radius / 3;
+      const eyeOffsetY = -radius / 5;
+      ctx.beginPath();
+      ctx.arc(x - eyeOffsetX, y + eyeOffsetY, eyeRadius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(x + eyeOffsetX, y + eyeOffsetY, eyeRadius, 0, Math.PI * 2);
+      ctx.fill();
+      // Draw pupils
+      ctx.fillStyle = "black";
+      const pupilRadius = eyeRadius / 2;
+      let pupilOffsetX = 0,
+        pupilOffsetY = 0;
+      switch (ghost.direction) {
+        case "left":
+          pupilOffsetX = -pupilRadius / 2;
+          break;
+        case "right":
+          pupilOffsetX = pupilRadius / 2;
+          break;
+        case "up":
+          pupilOffsetY = -pupilRadius / 2;
+          break;
+        case "down":
+          pupilOffsetY = pupilRadius / 2;
+          break;
+      }
+      ctx.beginPath();
+      ctx.arc(
+        x - eyeOffsetX + pupilOffsetX,
+        y + eyeOffsetY + pupilOffsetY,
+        pupilRadius,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(
+        x + eyeOffsetX + pupilOffsetX,
+        y + eyeOffsetY + pupilOffsetY,
+        pupilRadius,
+        0,
+        Math.PI * 2
+      );
+      ctx.fill();
     }
-    ctx.beginPath();
-    ctx.arc(
-      x - eyeOffsetX + pupilOffsetX,
-      y + eyeOffsetY + pupilOffsetY,
-      pupilRadius,
-      0,
-      Math.PI * 2
-    );
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(
-      x + eyeOffsetX + pupilOffsetX,
-      y + eyeOffsetY + pupilOffsetY,
-      pupilRadius,
-      0,
-      Math.PI * 2
-    );
-    ctx.fill();
   });
 }
 
