@@ -325,6 +325,27 @@ function updatecookieMon(deltaTime) {
     let dist = Math.sqrt(dx * dx + dy * dy);
     let step = cookieMon.speed * deltaTime;
 
+    // Check if we're in the tunnel (middle row)
+    if (cookieMon.row === 14) {
+      // If we're about to cross the tunnel boundary, teleport to the other side
+      if (cookieMon.direction === "left" && cookieMon.col <= 0) {
+        cookieMon.col = cols - 1;
+        cookieMon.x = cookieMon.col * tileSize + tileSize / 2;
+        cookieMon.y = cookieMon.row * tileSize + tileSize / 2;
+        // Set new target to continue moving in the same direction
+        setcookieMonTarget();
+        return;
+      }
+      if (cookieMon.direction === "right" && cookieMon.col >= cols - 1) {
+        cookieMon.col = 0;
+        cookieMon.x = cookieMon.col * tileSize + tileSize / 2;
+        cookieMon.y = cookieMon.row * tileSize + tileSize / 2;
+        // Set new target to continue moving in the same direction
+        setcookieMonTarget();
+        return;
+      }
+    }
+
     if (step >= dist) {
       // Snap to target
       cookieMon.x = cookieMon.targetX;
