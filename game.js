@@ -404,31 +404,105 @@ function updateGhosts(deltaTime) {
     }
   });
 }
+// --- NEW: A* Pathfinding Function for Ghosts ---
+function computePath(start, target, avoidReverse = null) {
+  const opposites = { up: "down", down: "up", left: "right", right: "left" };
 
-// Choose a new direction for a ghost based on its AI
-function chooseGhostDirection(ghost) {
-  const directions = ["up", "down", "left", "right"];
-  // When in power mode, ghosts try to move away from cookieMon
-  if (powerMode) {
-    let possible = directions.filter((dir) =>
-      canMove(ghost.row, ghost.col, dir)
-    );
-    if (possible.length > 1) {
-      const distances = possible.map((dir) => {
-        const next = getNextCell(ghost.row, ghost.col, dir);
-        return (
-          Math.abs(next.row - cookieMon.row) +
-          Math.abs(next.col - cookieMon.col)
-        );
-      });
-      const maxDistance = Math.max(...distances);
-      ghost.direction = possible[distances.indexOf(maxDistance)];
-    } else if (possible.length > 0) {
-      ghost.direction = possible[0];
+  // Heuristic: Manhattan distance
+  function heuristic(row, col, target) {
+    return Math.abs(row - target.row) + Math.abs(col - target.col);
+  }
+
+  // Each node in our search tree:
+  // { row, col, g, h, f, parent, move } where move is the direction taken from parent to get here.
+  const openSet = [];
+  const closedSet = new Set();
+  openSet.push({
+    row: start.row,
+    col: start.col,
+    g: 0,
+    h: heuristic(start.row, start.col, target),
+    f: heuristic(start.row, start.col, target),
+    parent: null,
+    move: null,
+  });
+
+  while (openSet.length > 0) {
+    // Get node with smallest f
+    openSet.sort((a, b) => a.f - b.f);
+    const current = openSet.shift();
+
+    // Check if reached the target cell
+    if (current.row === target.row && current.col === target.col) {
+      // Reconstruct path by backtracking
+      const path = [];
+      let node = current;
+      while (node.parent !== null) {
+        path.push(node.move);
+        node = node.parent;
+      }
+      path.reverse(); // Now the first element is the next move
+      return path;
     }
-  } else {
-    // Normal ghost behavior based on ghost type
-    let targetRow, targetCol;
+
+    closedSet.add(`${current.row},${current.col}`);
+
+    // Determine neighbors – try all 4 directions
+    const directions = ["up", "down", "left", "right"];
+    let neighbors = [];
+
+    // For the starting node, if an avoidReverse direction is provided,
+    // and if more than one move is available, filter out the reverse.
+    for (const dir of directions) {
+      if (current.parent === null && avoidReverse && dir === avoidReverse)
+        continue;
+      if (canMove(current.row, current.col, dir)) {
+        const next = getNextCell(current.row, current.col, dir);
+        if (closedSet.has(`${next.row},${next.col}`)) continue;
+        neighbors.push({
+          row: next.row,
+          col: next.col,
+          move: dir,
+        });
+      }
+    }
+
+    for (const neighbor of neighbors) {
+      const tentativeG = current.g + 1; // cost per move is 1
+      // Check if neighbor is already in openSet
+      let existing = openSet.find(
+        (n) => n.row === neighbor.row && n.col === neighbor.col
+      );
+      if (!existing) {
+        const h = heuristic(neighbor.row, neighbor.col, target);
+        openSet.push({
+          row: neighbor.row,
+          col: neighbor.col,
+          g: tentativeG,
+          h: h,
+          f: tentativeG + h,
+          parent: current,
+          move: neighbor.move,
+        });
+      } else if (tentativeG < existing.g) {
+        // Better path found – update this node
+        existing.g = tentativeG;
+        existing.f = tentativeG + existing.h;
+        existing.parent = current;
+        existing.move = neighbor.move;
+      }
+    }
+  }
+  return null; // No valid path found
+}
+
+// --- MODIFIED: Improved Ghost AI using the computed path ---
+function chooseGhostDirection(ghost) {
+  const opposites = { up: "down", down: "up", left: "right", right: "left" };
+
+  // Determine target cell based on ghost type
+  let targetRow, targetCol;
+  if (!powerMode) {
     switch (ghost.name) {
       case "blinky":
         targetRow = cookieMon.row;
@@ -484,28 +558,45 @@ function chooseGhostDirection(ghost) {
         targetCol = Math.floor(Math.random() * cols);
     }
 
-    let possible = directions.filter((dir) =>
+    // Use A* pathfinding to compute the optimal path through the maze.
+    // Pass the reverse of the current direction (if available) to discourage 180° turns.
+    const path = computePath(
+      { row: ghost.row, col: ghost.col },
+      { row: targetRow, col: targetCol },
+      ghost.direction ? opposites[ghost.direction] : null
+    );
+    if (path && path.length > 0) {
+      ghost.direction = path[0]; // take the first step of the computed path
+    } else {
+      // Fallback: if no path is found, pick a random valid direction (avoiding reversal if possible)
+      let possible = ["up", "down", "left", "right"].filter((dir) =>
+        canMove(ghost.row, ghost.col, dir)
+      );
+      if (ghost.direction && possible.length > 1) {
+        possible = possible.filter((dir) => dir !== opposites[ghost.direction]);
+      }
+      ghost.direction = possible[Math.floor(Math.random() * possible.length)];
+    }
+  } else {
+    // In power mode, ghosts try to move away from cookieMon (using a simple heuristic)
+    let possible = ["up", "down", "left", "right"].filter((dir) =>
       canMove(ghost.row, ghost.col, dir)
     );
-    const opposites = { up: "down", down: "up", left: "right", right: "left" };
-    if (ghost.direction && possible.length > 1) {
-      possible = possible.filter((dir) => dir !== opposites[ghost.direction]);
-    }
-    if (possible.length > 0) {
+    if (possible.length > 1) {
       const distances = possible.map((dir) => {
         const next = getNextCell(ghost.row, ghost.col, dir);
-        return Math.abs(next.row - targetRow) + Math.abs(next.col - targetCol);
+        return (
+          Math.abs(next.row - cookieMon.row) +
+          Math.abs(next.col - cookieMon.col)
+        );
       });
-      const minDistance = Math.min(...distances);
-      // Occasionally add randomness
-      if (Math.random() < 0.2) {
-        ghost.direction = possible[Math.floor(Math.random() * possible.length)];
-      } else {
-        ghost.direction = possible[distances.indexOf(minDistance)];
-      }
+      const maxDistance = Math.max(...distances);
+      ghost.direction = possible[distances.indexOf(maxDistance)];
+    } else if (possible.length > 0) {
+      ghost.direction = possible[0];
     }
   }
-  // Clear any existing target so that updateGhosts recalculates it
+  // Clear target so that updateGhosts will recalc a new pixel target
   ghost.targetX = null;
   ghost.targetY = null;
 }
