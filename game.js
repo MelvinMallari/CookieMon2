@@ -1,36 +1,32 @@
 // game.js
 
-// Get canvas and context
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
-// Game configuration
 const tileSize = 24;
 let rows, cols;
-const movementInterval = 180; // Adjusted for larger tile size (was 150)
-const cookieMonSpeed = (tileSize * 1000) / movementInterval; // pixels per second (~107 px/sec)
-const cookieMonColor = "#FFFF00"; // Bright yellow
-const wallColor = "#51999b"; // Teal
-const dotColor = "#f0d99d"; // Light beige
+const movementInterval = 180;
+const cookieMonSpeed = (tileSize * 1000) / movementInterval;
+const cookieMonColor = "#FFFF00";
+const wallColor = "#51999b";
+const dotColor = "#f0d99d";
 const ghostColors = {
-  normal: "#FF0000", // Red
-  vulnerable: "#0000FF", // Blue
-  blinking: "#FFFFFF", // White
+  normal: "#FF0000",
+  vulnerable: "#0000FF",
+  blinking: "#FFFFFF",
 };
 
-// Game state variables
-let map = []; // 2D array for maze (1 = wall, 2 = dot, 0 = empty, 3 = power pellet)
+let map = [];
 let score = 0;
 let lives = 3;
 let gameRunning = false;
 let lastTime = 0;
 let powerMode = false;
 let powerModeTime = 0;
-const powerModeDuration = 8000; // 8 seconds of power mode
-let powerModeBlinking = false; // For blinking effect when power mode is about to end
-let animationFrame = 0; // For cookieMon animation
+const powerModeDuration = 8000;
+let powerModeBlinking = false;
+let animationFrame = 0;
 
-// Helper: returns grid center pixel coordinates for a given row & col
 function gridCenter(row, col) {
   return {
     x: col * tileSize + tileSize / 2,
@@ -38,7 +34,6 @@ function gridCenter(row, col) {
   };
 }
 
-// cookieMon object – note the added pixel position (x,y) and target positions.
 let cookieMon = {
   row: 15,
   col: 14,
@@ -109,7 +104,6 @@ let ghosts = [
   },
 ];
 
-// Initialize the maze and positions
 function initMap() {
   // prettier-ignore
   const mazeLayout = [
@@ -425,7 +419,7 @@ function updateGhosts(deltaTime) {
     }
   });
 }
-// --- NEW: A* Pathfinding Function for Ghosts ---
+
 function computePath(start, target, avoidReverse = null) {
   const opposites = { up: "down", down: "up", left: "right", right: "left" };
 
@@ -665,7 +659,6 @@ function checkWin() {
   return true;
 }
 
-// Reset positions after collision
 function resetPositions() {
   cookieMon.row = 23;
   cookieMon.col = 14;
@@ -695,7 +688,6 @@ function resetPositions() {
   });
 }
 
-// Game over and win functions
 function gameOver() {
   gameRunning = false;
   alert("Game Over!");
@@ -714,7 +706,6 @@ function updateLives() {
   document.getElementById("lives").innerText = lives;
 }
 
-// Draw the entire game scene
 function drawGame() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   drawMap();
@@ -722,12 +713,10 @@ function drawGame() {
   drawGhosts();
 }
 
-// Draw the maze (walls, dots, and power pellets remain grid-based)
 function drawMap() {
   for (let row = 0; row < map.length; row++) {
     for (let col = 0; col < map[row].length; col++) {
       if (map[row][col] === 1) {
-        // Check surrounding cells to determine corner type
         drawWallTile(row, col);
       } else if (map[row][col] === 2) {
         ctx.fillStyle = dotColor;
@@ -757,13 +746,11 @@ function drawMap() {
   }
 }
 
-// Helper function to check if a cell is a wall
 function isWall(row, col) {
   if (row < 0 || row >= rows || col < 0 || col >= cols) return true;
   return map[row][col] === 1;
 }
 
-// Updated wall tile drawing with rounded corners
 function drawWallTile(row, col) {
   const x = col * tileSize;
   const y = row * tileSize;
@@ -821,115 +808,79 @@ function drawWallTile(row, col) {
   ctx.fill();
 }
 
-// Draw cookieMon using its smooth (x, y) coordinates
 function drawCookieMon() {
   const cookieMonBlue = "#1E90FF";
-
-  // The radius of Pac-Man's body
   const radius = tileSize / 2 - 2;
+  const mouthOpenMax = 0.5;
+  const mouthOpenMin = 0.05;
 
-  // Animate the mouth opening and closing for a chewing effect
-  // Use the animation frame to create a sine wave pattern for mouth movement
-  const mouthOpenMax = 0.5; // Maximum mouth opening (in radians)
-  const mouthOpenMin = 0.05; // Minimum mouth opening (almost closed)
-
-  // Calculate mouth angle based on animation frame
-  // This creates a smooth open-close-open pattern
   const mouthAngle =
     mouthOpenMin +
-    (mouthOpenMax - mouthOpenMin) * Math.abs(Math.sin(Date.now() / 150)); // Adjust 150 to control chewing speed
+    (mouthOpenMax - mouthOpenMin) * Math.abs(Math.sin(Date.now() / 150));
 
-  // Determine rotation based on Pac-Man's direction
-  // We'll treat "right" as the neutral orientation (0 radians).
   let rotation = 0;
-  // Use the current direction if it exists, otherwise keep the last direction
-  // This ensures cookieMon keeps facing the same way when stopped
   const currentDirection =
     cookieMon.direction || cookieMon.lastDirection || "right";
 
   switch (currentDirection) {
     case "left":
-      rotation = Math.PI; // 180 degrees
+      rotation = Math.PI;
       break;
     case "up":
-      rotation = -Math.PI / 2; // -90 degrees
+      rotation = -Math.PI / 2;
       break;
     case "down":
-      rotation = Math.PI / 2; // +90 degrees
+      rotation = Math.PI / 2;
       break;
-    // If direction is "right", we leave rotation = 0.
   }
 
-  // Store the current direction as the last direction when moving
   if (cookieMon.direction) {
     cookieMon.lastDirection = cookieMon.direction;
   }
 
-  // Save the current canvas state so we can rotate around Pac-Man
   ctx.save();
-
-  // Move the "origin" to Pac-Man's center
   ctx.translate(cookieMon.x, cookieMon.y);
-
-  // Rotate the canvas so that drawing code (below) assumes Pac-Man faces right
   ctx.rotate(rotation);
 
-  // === Draw Pac-Man's wedge-shaped body facing "right" in local space ===
-  // The mouth angle changes over time to create chewing animation
   const startAngle = mouthAngle;
   const endAngle = 2 * Math.PI - mouthAngle;
 
   ctx.beginPath();
   ctx.arc(0, 0, radius, startAngle, endAngle, false);
-  // Close the wedge by going back to the center
   ctx.lineTo(0, 0);
   ctx.closePath();
 
   ctx.fillStyle = cookieMonBlue;
   ctx.fill();
 
-  // === Draw the eyes in local space, as if Pac-Man is facing right ===
-  // The rotation above automatically moves them into the correct place
-  // when facing left/up/down.
-
-  // Offsets for each eye relative to Pac-Man's center
-  const eyeOffsetY = -radius / 2; // Up above the mouth
-  const eyeOffsetX = -radius / 3; // Left eye is to the left of center; right eye is symmetrical
-
-  // Eye/pupil sizes
+  const eyeOffsetY = -radius / 2;
+  const eyeOffsetX = -radius / 3;
   const eyeRadius = radius / 3;
   const pupilRadius = eyeRadius / 2;
 
-  // For left direction, we need to flip the eyes vertically
-  // by negating the eyeOffsetY when drawing
   const actualEyeOffsetY =
     currentDirection === "left" ? -eyeOffsetY : eyeOffsetY;
 
-  // Left eye (white)
   ctx.fillStyle = "white";
   ctx.beginPath();
   ctx.arc(eyeOffsetX, actualEyeOffsetY, eyeRadius, 0, Math.PI * 2);
   ctx.fill();
 
-  // Left pupil (black)
   ctx.fillStyle = "black";
   ctx.beginPath();
   ctx.arc(eyeOffsetX, actualEyeOffsetY, pupilRadius, 0, Math.PI * 2);
   ctx.fill();
 
-  // Right eye (white)
   ctx.fillStyle = "white";
   ctx.beginPath();
   ctx.arc(-eyeOffsetX, actualEyeOffsetY, eyeRadius, 0, Math.PI * 2);
   ctx.fill();
 
-  // Right pupil (black)
   ctx.fillStyle = "black";
   ctx.beginPath();
   ctx.arc(-eyeOffsetX, actualEyeOffsetY, pupilRadius, 0, Math.PI * 2);
   ctx.fill();
 
-  // Restore the canvas state (undo translate + rotate)
   ctx.restore();
 }
 
@@ -1058,7 +1009,6 @@ function drawGhosts() {
   });
 }
 
-// Main game loop using requestAnimationFrame with deltaTime
 function gameLoop(timestamp) {
   if (!gameRunning) return;
   if (!lastTime) lastTime = timestamp;
@@ -1069,7 +1019,6 @@ function gameLoop(timestamp) {
   requestAnimationFrame(gameLoop);
 }
 
-// Start (or restart) the game
 function startGame() {
   score = 0;
   lives = 3;
