@@ -1,0 +1,59 @@
+import type { GhostConfig } from './types';
+
+export const TILE_SIZE = 24;
+export const MOVEMENT_INTERVAL = 180;
+export const COOKIE_MON_SPEED = (TILE_SIZE * 1000) / MOVEMENT_INTERVAL;
+export const POWER_MODE_DURATION = 8000;
+
+export const COLORS = {
+  cookieMon: '#1E90FF',
+  wall: '#51999b',
+  dot: '#f0d99d',
+  ghost: {
+    normal: '#FF0000',
+    vulnerable: '#0000FF',
+    blinking: '#FFFFFF',
+  },
+} as const;
+
+export const PLAYER_START = {
+  row: 23,
+  col: 14,
+} as const;
+
+export const GHOST_CONFIGS: GhostConfig[] = [
+  {
+    name: 'blinky',
+    color: '#FF0000',
+    scatterTarget: { row: 5, col: 25 },
+    speed: 1,
+    startPosition: { row: 14, col: 14 },
+    startDirection: 'left',
+  },
+  {
+    name: 'pinky',
+    color: '#FFB8FF',
+    scatterTarget: { row: 5, col: 2 },
+    speed: 0.95,
+    startPosition: { row: 14, col: 13 },
+    startDirection: 'right',
+  },
+  {
+    name: 'inky',
+    color: '#00FFFF',
+    scatterTarget: { row: 27, col: 27 },
+    speed: 0.9,
+    startPosition: { row: 14, col: 15 },
+    startDirection: 'up',
+  },
+  {
+    name: 'clyde',
+    color: '#FFB852',
+    scatterTarget: { row: 27, col: 0 },
+    speed: 0.85,
+    startPosition: { row: 14, col: 12 },
+    startDirection: 'down',
+  },
+];
+
+export const TUNNEL_ROW = 14;

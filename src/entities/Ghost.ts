@@ -1,0 +1,195 @@
+import type { Direction, Position, GhostName, GhostConfig } from '../types';
+import type { GameMap } from '../core/Map';
+import type { Player } from './Player';
+import { TILE_SIZE, COOKIE_MON_SPEED } from '../config';
+import { computePath, getOppositeDirection } from '../core/Pathfinding';
+
+const DIRECTIONS: Direction[] = ['up', 'down', 'left', 'right'];
+
+export class Ghost {
+  readonly name: GhostName;
+  readonly color: string;
+  readonly scatterTarget: Position;
+  readonly speedMultiplier: number;
+  private readonly startPosition: Position;
+  private readonly startDirection: Direction;
+
+  row: number;
+  col: number;
+  x: number;
+  y: number;
+  targetX: number | null = null;
+  targetY: number | null = null;
+  direction: Direction;
+
+  constructor(
+    config: GhostConfig,
+    private map: GameMap
+  ) {
+    this.name = config.name;
+    this.color = config.color;
+    this.scatterTarget = config.scatterTarget;
+    this.speedMultiplier = config.speed;
+    this.startPosition = config.startPosition;
+    this.startDirection = config.startDirection;
+
+    this.row = config.startPosition.row;
+    this.col = config.startPosition.col;
+    this.direction = config.startDirection;
+    const center = map.gridCenter(this.row, this.col);
+    this.x = center.x;
+    this.y = center.y;
+  }
+
+  reset(): void {
+    this.row = this.startPosition.row;
+    this.col = this.startPosition.col;
+    this.direction = this.startDirection;
+    const center = this.map.gridCenter(this.row, this.col);
+    this.x = center.x;
+    this.y = center.y;
+    this.targetX = null;
+    this.targetY = null;
+  }
+
+  update(deltaTime: number, player: Player, powerMode: boolean, blinky?: Ghost): void {
+    if (this.targetX === null || this.targetY === null) {
+      this.chooseDirection(player, powerMode, blinky);
+      this.setTarget();
+    }
+
+    if (this.targetX !== null && this.targetY !== null) {
+      const ghostSpeed = COOKIE_MON_SPEED * this.speedMultiplier;
+      const dx = this.targetX - this.x;
+      const dy = this.targetY - this.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      const step = ghostSpeed * deltaTime;
+
+      if (step >= dist) {
+        this.x = this.targetX;
+        this.y = this.targetY;
+        const next = this.map.getNextCell(this.row, this.col, this.direction);
+        this.row = next.row;
+        this.col = next.col;
+        this.chooseDirection(player, powerMode, blinky);
+        this.setTarget();
+      } else {
+        this.x += (dx / dist) * step;
+        this.y += (dy / dist) * step;
+      }
+    }
+  }
+
+  private chooseDirection(player: Player, powerMode: boolean, blinky?: Ghost): void {
+    const playerPos = player.getPosition();
+    const playerDir = player.getCurrentDirection();
+
+    if (!powerMode) {
+      const target = this.getChaseTarget(playerPos, playerDir, blinky);
+      const path = computePath(
+        this.map,
+        { row: this.row, col: this.col },
+        target,
+        getOppositeDirection(this.direction)
+      );
+
+      if (path && path.length > 0) {
+        this.direction = path[0];
+      } else {
+        this.fallbackDirection();
+      }
+    } else {
+      this.fleeFromPlayer(playerPos);
+    }
+
+    this.targetX = null;
+    this.targetY = null;
+  }
+
+  private getChaseTarget(playerPos: Position, playerDir: Direction, blinky?: Ghost): Position {
+    switch (this.name) {
+      case 'blinky':
+        return playerPos;
+
+      case 'pinky': {
+        let target = { ...playerPos };
+        for (let i = 0; i < 4; i++) {
+          const ahead = this.map.getNextCell(target.row, target.col, playerDir);
+          target = ahead;
+        }
+        return target;
+      }
+
+      case 'inky': {
+        let target = { ...playerPos };
+        for (let i = 0; i < 2; i++) {
+          const ahead = this.map.getNextCell(target.row, target.col, playerDir);
+          target = ahead;
+        }
+        if (blinky) {
+          target = {
+            row: target.row + (target.row - blinky.row),
+            col: target.col + (target.col - blinky.col),
+          };
+        }
+        return target;
+      }
+
+      case 'clyde': {
+        const distance = Math.abs(this.row - playerPos.row) + Math.abs(this.col - playerPos.col);
+        if (distance > 8) {
+          return playerPos;
+        }
+        return this.scatterTarget;
+      }
+
+      default:
+        return {
+          row: Math.floor(Math.random() * this.map.rows),
+          col: Math.floor(Math.random() * this.map.cols),
+        };
+    }
+  }
+
+  private fleeFromPlayer(playerPos: Position): void {
+    const possible = DIRECTIONS.filter(dir => this.map.canMove(this.row, this.col, dir));
+
+    if (possible.length > 1) {
+      const distances = possible.map(dir => {
+        const next = this.map.getNextCell(this.row, this.col, dir);
+        return Math.abs(next.row - playerPos.row) + Math.abs(next.col - playerPos.col);
+      });
+      const maxDistance = Math.max(...distances);
+      this.direction = possible[distances.indexOf(maxDistance)];
+    } else if (possible.length > 0) {
+      this.direction = possible[0];
+    }
+  }
+
+  private fallbackDirection(): void {
+    let possible = DIRECTIONS.filter(dir => this.map.canMove(this.row, this.col, dir));
+    if (possible.length > 1) {
+      possible = possible.filter(dir => dir !== getOppositeDirection(this.direction));
+    }
+    this.direction = possible[Math.floor(Math.random() * possible.length)];
+  }
+
+  private setTarget(): void {
+    if (this.map.canMove(this.row, this.col, this.direction)) {
+      const next = this.map.getNextCell(this.row, this.col, this.direction);
+      this.targetX = next.col * TILE_SIZE + TILE_SIZE / 2;
+      this.targetY = next.row * TILE_SIZE + TILE_SIZE / 2;
+    } else {
+      this.targetX = null;
+      this.targetY = null;
+    }
+  }
+
+  getPosition(): Position {
+    return { row: this.row, col: this.col };
+  }
+
+  getPixelPosition(): { x: number; y: number } {
+    return { x: this.x, y: this.y };
+  }
+}
