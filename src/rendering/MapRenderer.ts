@@ -1,9 +1,14 @@
 import type { GameMap } from '../core/Map';
 import { TILE_SIZE, COLORS } from '../config';
 
+const TWO_PI = Math.PI * 2;
+const CORNER_RADIUS = 12;
+const HALF_TILE = TILE_SIZE / 2;
+const DOT_RADIUS = TILE_SIZE / 8;
+const POWER_PELLET_BASE_RADIUS = TILE_SIZE / 3;
+
 export class MapRenderer {
   private wallCache: HTMLCanvasElement | null = null;
-  private wallCacheCtx: CanvasRenderingContext2D | null = null;
 
   constructor(
     private ctx: CanvasRenderingContext2D,
@@ -13,80 +18,68 @@ export class MapRenderer {
   }
 
   private initWallCache(): void {
-    this.wallCache = document.createElement('canvas');
-    this.wallCache.width = this.map.cols * TILE_SIZE;
-    this.wallCache.height = this.map.rows * TILE_SIZE;
+    const cache = document.createElement('canvas');
+    cache.width = this.map.cols * TILE_SIZE;
+    cache.height = this.map.rows * TILE_SIZE;
 
-    const ctx = this.wallCache.getContext('2d');
-    if (!ctx) {
+    const cacheCtx = cache.getContext('2d');
+    if (!cacheCtx) {
       console.error('Failed to create wall cache context');
       return;
     }
 
-    this.wallCacheCtx = ctx;
-    this.renderWallsToCache();
+    this.renderWallsToCache(cacheCtx);
+    this.wallCache = cache;
   }
 
-  private renderWallsToCache(): void {
-    if (!this.wallCacheCtx || !this.wallCache) return;
-
-    this.wallCacheCtx.clearRect(0, 0, this.wallCache.width, this.wallCache.height);
-
+  private renderWallsToCache(ctx: CanvasRenderingContext2D): void {
     const tiles = this.map.getAllTiles();
 
     for (let row = 0; row < tiles.length; row++) {
       for (let col = 0; col < tiles[row].length; col++) {
         if (tiles[row][col] === 1) {
-          this.drawWallTileToContext(this.wallCacheCtx, row, col);
+          this.drawWallTile(ctx, row, col);
         }
       }
     }
   }
 
-  private drawWallTileToContext(ctx: CanvasRenderingContext2D, row: number, col: number): void {
+  private drawWallTile(ctx: CanvasRenderingContext2D, row: number, col: number): void {
     const x = col * TILE_SIZE;
     const y = row * TILE_SIZE;
-    const r = 12;
+    const right = x + TILE_SIZE;
+    const bottom = y + TILE_SIZE;
+    const r = CORNER_RADIUS;
 
-    const roundTL = !this.map.isWall(row - 1, col) && !this.map.isWall(row, col - 1);
-    const roundTR = !this.map.isWall(row - 1, col) && !this.map.isWall(row, col + 1);
-    const roundBR = !this.map.isWall(row + 1, col) && !this.map.isWall(row, col + 1);
-    const roundBL = !this.map.isWall(row + 1, col) && !this.map.isWall(row, col - 1);
+    const hasWallAbove = this.map.isWall(row - 1, col);
+    const hasWallBelow = this.map.isWall(row + 1, col);
+    const hasWallLeft = this.map.isWall(row, col - 1);
+    const hasWallRight = this.map.isWall(row, col + 1);
+
+    const roundTL = !hasWallAbove && !hasWallLeft;
+    const roundTR = !hasWallAbove && !hasWallRight;
+    const roundBR = !hasWallBelow && !hasWallRight;
+    const roundBL = !hasWallBelow && !hasWallLeft;
 
     ctx.fillStyle = COLORS.wall;
     ctx.beginPath();
     ctx.moveTo(x + (roundTL ? r : 0), y);
-    ctx.lineTo(x + TILE_SIZE - (roundTR ? r : 0), y);
 
-    if (roundTR) {
-      ctx.quadraticCurveTo(x + TILE_SIZE, y, x + TILE_SIZE, y + r);
-    } else {
-      ctx.lineTo(x + TILE_SIZE, y);
-    }
+    // Top-right corner
+    ctx.lineTo(right - (roundTR ? r : 0), y);
+    if (roundTR) ctx.quadraticCurveTo(right, y, right, y + r);
 
-    ctx.lineTo(x + TILE_SIZE, y + TILE_SIZE - (roundBR ? r : 0));
+    // Bottom-right corner
+    ctx.lineTo(right, bottom - (roundBR ? r : 0));
+    if (roundBR) ctx.quadraticCurveTo(right, bottom, right - r, bottom);
 
-    if (roundBR) {
-      ctx.quadraticCurveTo(x + TILE_SIZE, y + TILE_SIZE, x + TILE_SIZE - r, y + TILE_SIZE);
-    } else {
-      ctx.lineTo(x + TILE_SIZE, y + TILE_SIZE);
-    }
+    // Bottom-left corner
+    ctx.lineTo(x + (roundBL ? r : 0), bottom);
+    if (roundBL) ctx.quadraticCurveTo(x, bottom, x, bottom - r);
 
-    ctx.lineTo(x + (roundBL ? r : 0), y + TILE_SIZE);
-
-    if (roundBL) {
-      ctx.quadraticCurveTo(x, y + TILE_SIZE, x, y + TILE_SIZE - r);
-    } else {
-      ctx.lineTo(x, y + TILE_SIZE);
-    }
-
+    // Top-left corner
     ctx.lineTo(x, y + (roundTL ? r : 0));
-
-    if (roundTL) {
-      ctx.quadraticCurveTo(x, y, x + r, y);
-    } else {
-      ctx.lineTo(x, y);
-    }
+    if (roundTL) ctx.quadraticCurveTo(x, y, x + r, y);
 
     ctx.closePath();
     ctx.fill();
@@ -121,13 +114,11 @@ export class MapRenderer {
     for (let row = 0; row < tiles.length; row++) {
       for (let col = 0; col < tiles[row].length; col++) {
         if (tiles[row][col] === 2) {
-          const cx = col * TILE_SIZE + TILE_SIZE / 2;
-          const cy = row * TILE_SIZE + TILE_SIZE / 2;
-          const radius = TILE_SIZE / 8;
+          const cx = col * TILE_SIZE + HALF_TILE;
+          const cy = row * TILE_SIZE + HALF_TILE;
 
-          // Move to start of arc to avoid connecting lines between dots
-          this.ctx.moveTo(cx + radius, cy);
-          this.ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          this.ctx.moveTo(cx + DOT_RADIUS, cy);
+          this.ctx.arc(cx, cy, DOT_RADIUS, 0, TWO_PI);
         }
       }
     }
@@ -136,16 +127,13 @@ export class MapRenderer {
   }
 
   private drawPowerPellet(row: number, col: number, animationFrame: number): void {
+    const cx = col * TILE_SIZE + HALF_TILE;
+    const cy = row * TILE_SIZE + HALF_TILE;
+    const pulseScale = Math.sin(animationFrame * 0.1) * 0.2 + 1;
+
     this.ctx.fillStyle = COLORS.dot;
-    const pulseSize = Math.sin(animationFrame * 0.1) * 0.2 + 1;
     this.ctx.beginPath();
-    this.ctx.arc(
-      col * TILE_SIZE + TILE_SIZE / 2,
-      row * TILE_SIZE + TILE_SIZE / 2,
-      (TILE_SIZE / 3) * pulseSize,
-      0,
-      Math.PI * 2
-    );
+    this.ctx.arc(cx, cy, POWER_PELLET_BASE_RADIUS * pulseScale, 0, TWO_PI);
     this.ctx.fill();
   }
 }
