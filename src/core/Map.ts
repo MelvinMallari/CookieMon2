@@ -126,6 +126,23 @@ export class GameMap {
     };
   }
 
+  /**
+   * Checks if movement from currentCol to nextCol is a tunnel wrap.
+   */
+  isTunnelWrap(currentCol: number, nextCol: number): boolean {
+    return Math.abs(nextCol - currentCol) > 1;
+  }
+
+  /**
+   * Returns the off-screen X target for smooth tunnel traversal.
+   */
+  getTunnelTargetX(direction: Direction): number {
+    if (direction === 'left') {
+      return -TILE_SIZE / 2;
+    }
+    return this.cols * TILE_SIZE + TILE_SIZE / 2;
+  }
+
   eatDot(row: number, col: number): { score: number; isPowerPellet: boolean } {
     const tile = this.getTile(row, col);
     if (tile === Tile.DOT) {

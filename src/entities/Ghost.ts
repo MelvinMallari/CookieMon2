@@ -66,9 +66,17 @@ export class Ghost {
       if (step >= dist) {
         this.x = this.targetX;
         this.y = this.targetY;
+        const prevCol = this.col;
         const next = this.map.getNextCell(this.row, this.col, this.direction);
         this.row = next.row;
         this.col = next.col;
+
+        if (this.map.isTunnelWrap(prevCol, this.col)) {
+          const center = this.map.gridCenter(this.row, this.col);
+          this.x = center.x;
+          this.y = center.y;
+        }
+
         this.chooseDirection(player, powerMode, blinky);
         this.setTarget();
       } else {
@@ -180,7 +188,9 @@ export class Ghost {
     if (this.map.canMove(this.row, this.col, this.direction)) {
       const next = this.map.getNextCell(this.row, this.col, this.direction);
       const center = this.map.gridCenter(next.row, next.col);
-      this.targetX = center.x;
+      const isTunnelWrap = this.map.isTunnelWrap(this.col, next.col);
+
+      this.targetX = isTunnelWrap ? this.map.getTunnelTargetX(this.direction) : center.x;
       this.targetY = center.y;
     } else {
       this.targetX = null;
