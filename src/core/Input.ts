@@ -1,5 +1,12 @@
 import type { Direction } from '../types';
 
+const KEY_TO_DIRECTION: Record<string, Direction> = {
+  ArrowUp: 'up',
+  ArrowDown: 'down',
+  ArrowLeft: 'left',
+  ArrowRight: 'right',
+};
+
 export class InputHandler {
   private nextDirection: Direction | null = null;
 
@@ -9,30 +16,14 @@ export class InputHandler {
   }
 
   private handleKeyDown(e: KeyboardEvent): void {
-    switch (e.key) {
-      case 'ArrowUp':
-        this.nextDirection = 'up';
-        break;
-      case 'ArrowDown':
-        this.nextDirection = 'down';
-        break;
-      case 'ArrowLeft':
-        this.nextDirection = 'left';
-        break;
-      case 'ArrowRight':
-        this.nextDirection = 'right';
-        break;
+    const direction = KEY_TO_DIRECTION[e.key];
+    if (direction) {
+      this.nextDirection = direction;
     }
   }
 
   getNextDirection(): Direction | null {
     return this.nextDirection;
-  }
-
-  consumeDirection(): Direction | null {
-    const dir = this.nextDirection;
-    this.nextDirection = null;
-    return dir;
   }
 
   clearDirection(): void {

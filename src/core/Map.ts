@@ -1,5 +1,5 @@
-import type { Position, Direction, TileType } from '../types';
-import { TILE_SIZE, TUNNEL_ROW } from '../config';
+import { Tile, type Position, type Direction, type TileType } from '../types';
+import { TILE_SIZE, TUNNEL_ROW, SCORE_DOT, SCORE_POWER_PELLET } from '../config';
 
 const MAZE_LAYOUT: TileType[][] = [
   [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
@@ -37,6 +37,7 @@ const MAZE_LAYOUT: TileType[][] = [
 
 export class GameMap {
   private tiles: TileType[][];
+  private dotCount: number;
   readonly rows: number;
   readonly cols: number;
 
@@ -44,19 +45,32 @@ export class GameMap {
     this.rows = MAZE_LAYOUT.length;
     this.cols = MAZE_LAYOUT[0].length;
     this.tiles = this.copyLayout();
+    this.dotCount = this.countDots();
   }
 
   private copyLayout(): TileType[][] {
     return MAZE_LAYOUT.map(row => [...row]);
   }
 
+  private countDots(): number {
+    let count = 0;
+    for (let row = 0; row < this.rows; row++) {
+      for (let col = 0; col < this.cols; col++) {
+        const tile = this.tiles[row][col];
+        if (tile === Tile.DOT || tile === Tile.POWER_PELLET) count++;
+      }
+    }
+    return count;
+  }
+
   reset(): void {
     this.tiles = this.copyLayout();
+    this.dotCount = this.countDots();
   }
 
   getTile(row: number, col: number): TileType {
     if (row < 0 || row >= this.rows || col < 0 || col >= this.cols) {
-      return 1; // Treat out of bounds as wall
+      return Tile.WALL; // Treat out of bounds as wall
     }
     return this.tiles[row][col];
   }
@@ -68,13 +82,13 @@ export class GameMap {
   }
 
   isWall(row: number, col: number): boolean {
-    return this.getTile(row, col) === 1;
+    return this.getTile(row, col) === Tile.WALL;
   }
 
   canMove(row: number, col: number, direction: Direction): boolean {
     const next = this.getNextCell(row, col, direction);
     const tile = this.getTile(next.row, next.col);
-    return tile !== 1;
+    return tile !== Tile.WALL;
   }
 
   getNextCell(row: number, col: number, direction: Direction): Position {
@@ -112,33 +126,23 @@ export class GameMap {
     };
   }
 
-  eatDot(row: number, col: number): number {
+  eatDot(row: number, col: number): { score: number; isPowerPellet: boolean } {
     const tile = this.getTile(row, col);
-    if (tile === 2) {
-      this.setTile(row, col, 0);
-      return 10;
+    if (tile === Tile.DOT) {
+      this.setTile(row, col, Tile.EMPTY);
+      this.dotCount--;
+      return { score: SCORE_DOT, isPowerPellet: false };
     }
-    if (tile === 3) {
-      this.setTile(row, col, 0);
-      return 50;
+    if (tile === Tile.POWER_PELLET) {
+      this.setTile(row, col, Tile.EMPTY);
+      this.dotCount--;
+      return { score: SCORE_POWER_PELLET, isPowerPellet: true };
     }
-    return 0;
-  }
-
-  isPowerPellet(row: number, col: number): boolean {
-    return this.getTile(row, col) === 3;
+    return { score: 0, isPowerPellet: false };
   }
 
   hasDotsRemaining(): boolean {
-    for (let row = 0; row < this.rows; row++) {
-      for (let col = 0; col < this.cols; col++) {
-        const tile = this.tiles[row][col];
-        if (tile === 2 || tile === 3) {
-          return true;
-        }
-      }
-    }
-    return false;
+    return this.dotCount > 0;
   }
 
   getAllTiles(): TileType[][] {

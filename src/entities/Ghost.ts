@@ -1,10 +1,8 @@
 import type { Direction, Position, GhostName, GhostConfig } from '../types';
 import type { GameMap } from '../core/Map';
 import type { Player } from './Player';
-import { TILE_SIZE, COOKIE_MON_SPEED } from '../config';
-import { computePath, getOppositeDirection } from '../core/Pathfinding';
-
-const DIRECTIONS: Direction[] = ['up', 'down', 'left', 'right'];
+import { COOKIE_MON_SPEED, PINKY_LOOKAHEAD, INKY_LOOKAHEAD, CLYDE_SCATTER_DISTANCE } from '../config';
+import { computePath, getOppositeDirection, DIRECTIONS } from '../core/Pathfinding';
 
 export class Ghost {
   readonly name: GhostName;
@@ -14,10 +12,10 @@ export class Ghost {
   private readonly startPosition: Position;
   private readonly startDirection: Direction;
 
-  row: number;
-  col: number;
-  x: number;
-  y: number;
+  row!: number;
+  col!: number;
+  x!: number;
+  y!: number;
   targetX: number | null = null;
   targetY: number | null = null;
   direction: Direction;
@@ -33,23 +31,23 @@ export class Ghost {
     this.startPosition = config.startPosition;
     this.startDirection = config.startDirection;
 
-    this.row = config.startPosition.row;
-    this.col = config.startPosition.col;
     this.direction = config.startDirection;
-    const center = map.gridCenter(this.row, this.col);
-    this.x = center.x;
-    this.y = center.y;
+    this.initializePosition();
   }
 
-  reset(): void {
+  private initializePosition(): void {
     this.row = this.startPosition.row;
     this.col = this.startPosition.col;
-    this.direction = this.startDirection;
     const center = this.map.gridCenter(this.row, this.col);
     this.x = center.x;
     this.y = center.y;
     this.targetX = null;
     this.targetY = null;
+  }
+
+  reset(): void {
+    this.direction = this.startDirection;
+    this.initializePosition();
   }
 
   update(deltaTime: number, player: Player, powerMode: boolean, blinky?: Ghost): void {
@@ -113,7 +111,7 @@ export class Ghost {
 
       case 'pinky': {
         let target = { ...playerPos };
-        for (let i = 0; i < 4; i++) {
+        for (let i = 0; i < PINKY_LOOKAHEAD; i++) {
           const ahead = this.map.getNextCell(target.row, target.col, playerDir);
           target = ahead;
         }
@@ -122,7 +120,7 @@ export class Ghost {
 
       case 'inky': {
         let target = { ...playerPos };
-        for (let i = 0; i < 2; i++) {
+        for (let i = 0; i < INKY_LOOKAHEAD; i++) {
           const ahead = this.map.getNextCell(target.row, target.col, playerDir);
           target = ahead;
         }
@@ -137,7 +135,7 @@ export class Ghost {
 
       case 'clyde': {
         const distance = Math.abs(this.row - playerPos.row) + Math.abs(this.col - playerPos.col);
-        if (distance > 8) {
+        if (distance > CLYDE_SCATTER_DISTANCE) {
           return playerPos;
         }
         return this.scatterTarget;
@@ -151,8 +149,12 @@ export class Ghost {
     }
   }
 
+  private getValidDirections(): Direction[] {
+    return DIRECTIONS.filter(dir => this.map.canMove(this.row, this.col, dir));
+  }
+
   private fleeFromPlayer(playerPos: Position): void {
-    const possible = DIRECTIONS.filter(dir => this.map.canMove(this.row, this.col, dir));
+    const possible = this.getValidDirections();
 
     if (possible.length > 1) {
       const distances = possible.map(dir => {
@@ -167,7 +169,7 @@ export class Ghost {
   }
 
   private fallbackDirection(): void {
-    let possible = DIRECTIONS.filter(dir => this.map.canMove(this.row, this.col, dir));
+    let possible = this.getValidDirections();
     if (possible.length > 1) {
       possible = possible.filter(dir => dir !== getOppositeDirection(this.direction));
     }
@@ -177,8 +179,9 @@ export class Ghost {
   private setTarget(): void {
     if (this.map.canMove(this.row, this.col, this.direction)) {
       const next = this.map.getNextCell(this.row, this.col, this.direction);
-      this.targetX = next.col * TILE_SIZE + TILE_SIZE / 2;
-      this.targetY = next.row * TILE_SIZE + TILE_SIZE / 2;
+      const center = this.map.gridCenter(next.row, next.col);
+      this.targetX = center.x;
+      this.targetY = center.y;
     } else {
       this.targetX = null;
       this.targetY = null;

@@ -3,22 +3,26 @@ import { InputHandler } from './core/Input';
 import { Player } from './entities/Player';
 import { Ghost } from './entities/Ghost';
 import { Renderer } from './rendering/Renderer';
-import { GHOST_CONFIGS, POWER_MODE_DURATION, TILE_SIZE, PLAYER_START } from './config';
+import { GHOST_CONFIGS, POWER_MODE_DURATION, TILE_SIZE, PLAYER_START, COLLISION_RADIUS, SCORE_GHOST } from './config';
 
 export class Game {
   private map: GameMap;
   private input: InputHandler;
   private player: Player;
   private ghosts: Ghost[];
+  private blinkyGhost: Ghost;
   private renderer: Renderer;
 
   private score = 0;
   private lives = 3;
-  private powerMode = false;
   private powerModeTime = 0;
   private gameRunning = false;
   private lastTime = 0;
   private animationFrame = 0;
+
+  private get powerMode(): boolean {
+    return this.powerModeTime > 0;
+  }
 
   private scoreElement: HTMLElement | null;
   private livesElement: HTMLElement | null;
@@ -31,6 +35,7 @@ export class Game {
     this.input = new InputHandler();
     this.player = new Player(this.map);
     this.ghosts = GHOST_CONFIGS.map(config => new Ghost(config, this.map));
+    this.blinkyGhost = this.ghosts.find(g => g.name === 'blinky')!;
     this.renderer = new Renderer(ctx, canvas, this.map);
 
     this.scoreElement = document.getElementById('score');
@@ -43,7 +48,6 @@ export class Game {
   start(): void {
     this.score = 0;
     this.lives = 3;
-    this.powerMode = false;
     this.powerModeTime = 0;
     this.gameRunning = true;
     this.lastTime = 0;
@@ -76,11 +80,8 @@ export class Game {
     this.animationFrame++;
 
     // Handle power mode timer
-    if (this.powerMode) {
+    if (this.powerModeTime > 0) {
       this.powerModeTime -= deltaTime * 1000;
-      if (this.powerModeTime <= 0) {
-        this.powerMode = false;
-      }
     }
 
     // Handle input
@@ -96,14 +97,12 @@ export class Game {
       this.updateUI();
     }
     if (result.atePowerPellet) {
-      this.powerMode = true;
       this.powerModeTime = POWER_MODE_DURATION;
     }
 
     // Update ghosts
-    const blinky = this.ghosts.find(g => g.name === 'blinky');
     this.ghosts.forEach(ghost => {
-      ghost.update(deltaTime, this.player, this.powerMode, blinky);
+      ghost.update(deltaTime, this.player, this.powerMode, this.blinkyGhost);
     });
 
     // Check collisions
@@ -124,9 +123,9 @@ export class Game {
       const dy = ghostPos.y - playerPos.y;
       const dist = Math.sqrt(dx * dx + dy * dy);
 
-      if (dist < TILE_SIZE * 0.7) {
+      if (dist < TILE_SIZE * COLLISION_RADIUS) {
         if (this.powerMode) {
-          this.score += 200;
+          this.score += SCORE_GHOST;
           this.updateUI();
           ghost.reset();
         } else {

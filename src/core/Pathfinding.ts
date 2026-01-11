@@ -18,7 +18,7 @@ const OPPOSITES: Record<Direction, Direction> = {
   right: 'left',
 };
 
-const DIRECTIONS: Direction[] = ['up', 'down', 'left', 'right'];
+export const DIRECTIONS: Direction[] = ['up', 'down', 'left', 'right'];
 
 function heuristic(row: number, col: number, target: Position): number {
   return Math.abs(row - target.row) + Math.abs(col - target.col);

@@ -1,6 +1,6 @@
 import type { Direction, Position } from '../types';
 import type { GameMap } from '../core/Map';
-import { TILE_SIZE, COOKIE_MON_SPEED, PLAYER_START, TUNNEL_ROW } from '../config';
+import { COOKIE_MON_SPEED, PLAYER_START } from '../config';
 
 export class Player {
   row: number;
@@ -59,26 +59,6 @@ export class Player {
       const dist = Math.sqrt(dx * dx + dy * dy);
       const step = this.speed * deltaTime;
 
-      // Handle tunnel wrapping
-      if (this.row === TUNNEL_ROW && this.direction) {
-        if (this.direction === 'left' && this.col <= 0) {
-          this.col = this.map.cols - 1;
-          const center = this.map.gridCenter(this.row, this.col);
-          this.x = center.x;
-          this.y = center.y;
-          this.setTarget();
-          return result;
-        }
-        if (this.direction === 'right' && this.col >= this.map.cols - 1) {
-          this.col = 0;
-          const center = this.map.gridCenter(this.row, this.col);
-          this.x = center.x;
-          this.y = center.y;
-          this.setTarget();
-          return result;
-        }
-      }
-
       if (step >= dist) {
         // Snap to target
         this.x = this.targetX;
@@ -92,13 +72,9 @@ export class Player {
         }
 
         // Eat dot or pellet
-        const tile = this.map.getTile(this.row, this.col);
-        if (tile === 2) {
-          this.map.setTile(this.row, this.col, 0);
-          result = { ateDot: true, atePowerPellet: false, score: 10 };
-        } else if (tile === 3) {
-          this.map.setTile(this.row, this.col, 0);
-          result = { ateDot: true, atePowerPellet: true, score: 50 };
+        const eaten = this.map.eatDot(this.row, this.col);
+        if (eaten.score > 0) {
+          result = { ateDot: true, atePowerPellet: eaten.isPowerPellet, score: eaten.score };
         }
 
         // Check buffered direction
@@ -126,8 +102,9 @@ export class Player {
 
     if (this.map.canMove(this.row, this.col, this.direction)) {
       const next = this.map.getNextCell(this.row, this.col, this.direction);
-      this.targetX = next.col * TILE_SIZE + TILE_SIZE / 2;
-      this.targetY = next.row * TILE_SIZE + TILE_SIZE / 2;
+      const center = this.map.gridCenter(next.row, next.col);
+      this.targetX = center.x;
+      this.targetY = center.y;
       this.lastDirection = this.direction;
     } else {
       this.targetX = null;

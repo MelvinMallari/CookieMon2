@@ -9,11 +9,6 @@ export const COLORS = {
   cookieMon: '#1E90FF',
   wall: '#51999b',
   dot: '#f0d99d',
-  ghost: {
-    normal: '#FF0000',
-    vulnerable: '#0000FF',
-    blinking: '#FFFFFF',
-  },
 } as const;
 
 export const PLAYER_START = {
@@ -57,3 +52,16 @@ export const GHOST_CONFIGS: GhostConfig[] = [
 ];
 
 export const TUNNEL_ROW = 14;
+
+// Collision
+export const COLLISION_RADIUS = 0.7;
+
+// Scoring
+export const SCORE_DOT = 10;
+export const SCORE_POWER_PELLET = 50;
+export const SCORE_GHOST = 200;
+
+// Ghost AI
+export const PINKY_LOOKAHEAD = 4;
+export const INKY_LOOKAHEAD = 2;
+export const CLYDE_SCATTER_DISTANCE = 8;
