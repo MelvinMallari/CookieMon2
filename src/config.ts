@@ -16,6 +16,13 @@ export const PLAYER_START = {
   col: 14,
 } as const;
 
+/**
+ * Ghost configurations - each ghost has unique targeting behavior:
+ * - Blinky (red #FF0000): Chases player directly, fastest ghost
+ * - Pinky (pink #FFB8FF): Ambushes by targeting 4 cells ahead of player
+ * - Inky (cyan #00FFFF): Flanks using Blinky's position as reference
+ * - Clyde (orange #FFB852): Chases when far, retreats to corner when close
+ */
 export const GHOST_CONFIGS: GhostConfig[] = [
   {
     name: 'blinky',

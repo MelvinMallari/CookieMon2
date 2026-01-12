@@ -112,11 +112,14 @@ export class Ghost {
     this.targetY = null;
   }
 
+  /** Calculates chase target based on ghost personality */
   private getChaseTarget(playerPos: Position, playerDir: Direction, blinky?: Ghost): Position {
     switch (this.name) {
+      // Blinky (red): Direct chase - always targets player's current position
       case 'blinky':
         return playerPos;
 
+      // Pinky (pink): Ambush - targets 4 cells ahead of player's direction
       case 'pinky': {
         let target = { ...playerPos };
         for (let i = 0; i < PINKY_LOOKAHEAD; i++) {
@@ -126,6 +129,7 @@ export class Ghost {
         return target;
       }
 
+      // Inky (cyan): Flank - targets position that mirrors Blinky across a point ahead of player
       case 'inky': {
         let target = { ...playerPos };
         for (let i = 0; i < INKY_LOOKAHEAD; i++) {
@@ -133,6 +137,7 @@ export class Ghost {
           target = ahead;
         }
         if (blinky) {
+          // Double the vector from Blinky to the target point
           target = {
             row: target.row + (target.row - blinky.row),
             col: target.col + (target.col - blinky.col),
@@ -141,6 +146,7 @@ export class Ghost {
         return target;
       }
 
+      // Clyde (orange): Shy - chases when far, but retreats to corner when within 8 tiles
       case 'clyde': {
         const distance = Math.abs(this.row - playerPos.row) + Math.abs(this.col - playerPos.col);
         if (distance > CLYDE_SCATTER_DISTANCE) {
